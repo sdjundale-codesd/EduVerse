@@ -1,0 +1,91 @@
+{% extends 'accounts/base_dashboard.html' %}
+
+{% block title %}Teacher Dashboard | EduVerse{% endblock %}
+{% block body_class %}teacher-dashboard-page{% endblock %}
+
+{% block content %}
+    <section class="teacher-home-hero">
+        <div>
+            <span class="app-eyebrow"><i class="bi bi-stars"></i> TEACHER WORKSPACE</span>
+            <h1>Welcome back, {{ request.user.get_full_name|default:request.user.username }}!</h1>
+            <p>Pick up where you left off or create a new assessment.</p>
+        </div>
+        <a class="button button-primary teacher-create-action" href="{% url 'create_exam' %}">
+            <i class="bi bi-plus-lg"></i> Create exam
+        </a>
+    </section>
+
+    <section class="app-stat-grid teacher-overview-stats" aria-label="Teaching overview">
+        <article class="app-stat-card">
+            <span class="app-stat-icon stat-icon-violet"><i class="bi bi-broadcast"></i></span>
+            <span class="app-stat-label">PUBLISHED EXAMS</span>
+            <strong>{{ published_exams }}</strong>
+            <small>Visible to students</small>
+        </article>
+        <article class="app-stat-card">
+            <span class="app-stat-icon stat-icon-blue"><i class="bi bi-file-earmark-text"></i></span>
+            <span class="app-stat-label">DRAFT EXAMS</span>
+            <strong>{{ draft_exams }}</strong>
+            <small>Continue setting up</small>
+        </article>
+        <article class="app-stat-card">
+            <span class="app-stat-icon stat-icon-cyan"><i class="bi bi-pencil-square"></i></span>
+            <span class="app-stat-label">AWAITING REVIEW</span>
+            <strong>{{ pending_reviews }}</strong>
+            <small>Descriptive answers to grade</small>
+        </article>
+    </section>
+
+    <section class="app-content-section teacher-recent-exams" aria-labelledby="recentExamsHeading">
+        <div class="app-section-heading teacher-recent-heading">
+            <div>
+                <span class="app-eyebrow">YOUR WORKSPACE</span>
+                <h2 id="recentExamsHeading">Recent exams</h2>
+                <p>Open a draft to finish its paper or review a published exam.</p>
+            </div>
+            <a class="button button-secondary" href="{% url 'exam_list' %}">View all exams <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        {% if recent_exams %}
+            <div class="teacher-recent-list">
+                {% for exam in recent_exams %}
+                    <article class="teacher-recent-row">
+                        <span class="teacher-recent-icon {% if exam.is_published %}is-published{% endif %}">
+                            <i class="bi bi-{% if exam.is_published %}journal-check{% else %}file-earmark-text{% endif %}"></i>
+                        </span>
+                        <div class="teacher-recent-details">
+                            <strong>{{ exam.title }}</strong>
+                            <span>{{ exam.subject }}{% if exam.target_class %} · {{ exam.target_class }}{% endif %}</span>
+                        </div>
+                        <div class="teacher-recent-meta">
+                            <span class="teacher-status-pill {% if exam.is_published %}is-published{% endif %}">
+                                {% if exam.is_published %}Published{% else %}Draft{% endif %}
+                            </span>
+                            <small>{{ exam.paper_question_count }} question{{ exam.paper_question_count|pluralize }} · {{ exam.total_marks }} marks</small>
+                        </div>
+                        {% if exam.is_published %}
+                            <a class="teacher-recent-action" href="{% url 'student_results' %}?exam={{ exam.pk }}" aria-label="View results for {{ exam.title }}">View results <i class="bi bi-arrow-up-right"></i></a>
+                        {% else %}
+                            <a class="teacher-recent-action" href="{% url 'manage_questions' %}?exam={{ exam.pk }}" aria-label="Continue setting up {{ exam.title }}">Continue setup <i class="bi bi-arrow-up-right"></i></a>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="teacher-empty-state">
+                <span><i class="bi bi-journal-plus"></i></span>
+                <strong>No exams yet</strong>
+                <p>Create your first exam, then add questions and publish it for students.</p>
+                <a class="button button-primary" href="{% url 'create_exam' %}">Create your first exam</a>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if pending_reviews %}
+        <a class="teacher-review-notice" href="{% url 'student_results' %}?status=awaiting+review">
+            <span><i class="bi bi-clipboard2-check"></i></span>
+            <span><strong>{{ pending_reviews }} submission{{ pending_reviews|pluralize }} awaiting review</strong><small>Grade descriptive answers to complete these results.</small></span>
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    {% endif %}
+{% endblock %}

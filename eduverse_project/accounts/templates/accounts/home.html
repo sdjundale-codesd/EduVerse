@@ -1,0 +1,389 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <title>EduVerse | Online Examination System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounts/css/site_theme.css' %}?v=17">
+    <link rel="stylesheet" href="{% static 'accounts/css/info_pages.css' %}?v=3">
+    <style>
+        .landing-page { min-height: 100vh; background: #f8fafc; color: #172033; }
+        .landing-navbar { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid rgba(226,232,240,.9); background: rgba(255,255,255,.94); backdrop-filter: blur(16px); }
+        .landing-navbar-inner { position: relative; display: flex; min-height: 76px; align-items: center; gap: 20px; padding-top: 0; padding-bottom: 0; }
+        .landing-brand { flex: 0 0 auto; }
+        .landing-nav-collapse { display: block !important; flex: 1 1 auto; min-width: 0; }
+        .landing-nav-links { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 24px); margin: 0; padding: 0; list-style: none; }
+        .landing-nav-links a { color: #526179; font-size: 14px; font-weight: 600; text-decoration: none; transition: color .18s ease; }
+        .landing-nav-links a:hover, .landing-nav-links a:focus-visible { color: #2563eb; }
+        .landing-login { flex: 0 0 auto; min-width: 106px; border-radius: 11px; font-weight: 700; }
+        .landing-nav-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; }
+        .landing-profile-link { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px solid #dbe5f3; border-radius: 50%; background: #eff6ff; color: #1d4ed8; font-size: 18px; text-decoration: none; transition: border-color .18s ease, background .18s ease; }
+        .landing-profile-link:hover, .landing-profile-link:focus-visible { border-color: #93b4f4; background: #dbeafe; color: #1d4ed8; }
+        .landing-profile-avatar { display: grid; width: 100%; height: 100%; place-items: center; font-size: 15px; font-weight: 800; }
+        .landing-menu-toggle { display: none; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; color: #475569; font-size: 21px; }
+        .landing-menu-toggle:hover, .landing-menu-toggle:focus-visible { border-color: #bfccf7; background: #f4f6ff; color: #334cc4; }
+        .landing-drawer-scrim { position: fixed; inset: 0; z-index: 1090; width: 100%; border: 0; background: rgba(15,23,42,.42); }
+        .landing-drawer { position: fixed; inset: 0 auto 0 0; z-index: 1100; display: flex; width: min(340px, 88vw); flex-direction: column; padding: 22px 16px; overflow-y: auto; border-right: 1px solid #e2e8f0; background: rgba(255,255,255,.98); box-shadow: 18px 0 50px rgba(30,41,59,.18); animation: landing-drawer-enter .22s ease-out; }
+        .landing-drawer[hidden], .landing-drawer-scrim[hidden] { display: none; }
+        .landing-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 17px; margin-bottom: 10px; border-bottom: 1px solid #e8eaf3; color: #172033; font-size: 16px; font-weight: 800; }
+        .landing-drawer-close { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #e3e8f0; border-radius: 11px; background: #fff; color: #59677d; }
+        .landing-drawer-links { display: grid; gap: 5px; }
+        .landing-drawer-links a { display: flex; min-height: 46px; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid transparent; border-radius: 12px; color: #475569; font-size: 13px; font-weight: 650; text-decoration: none; }
+        .landing-drawer-links a:hover, .landing-drawer-links a:focus-visible { border-color: #dce5ff; background: #f3f6ff; color: #334cc4; }
+        .landing-drawer-links a > i { width: 19px; color: #596cca; font-size: 16px; text-align: center; }
+        .landing-drawer-divider { height: 1px; margin: 9px 8px; background: #e8eaf3; }
+        @keyframes landing-drawer-enter { from { opacity: .7; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+        body.landing-menu-open { overflow: hidden; }
+        .landing-content { padding-top: clamp(42px, 7vw, 88px); padding-bottom: 72px; }
+        .landing-hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr); align-items: center; gap: clamp(28px, 6vw, 76px); padding-bottom: clamp(44px, 7vw, 82px); }
+        .landing-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; color: #2563eb; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+        .landing-hero h1 { max-width: 760px; margin: 0; color: #15213a; font-size: clamp(38px, 5.4vw, 64px); font-weight: 800; letter-spacing: -.055em; line-height: 1.08; }
+        .landing-hero-copy { max-width: 640px; margin: 20px 0 28px; color: #607087; font-size: clamp(16px, 1.5vw, 18px); line-height: 1.75; }
+        .landing-primary { display: inline-flex; min-height: 52px; align-items: center; gap: 11px; padding: 0 22px; border: 0; border-radius: 12px; background: #2563eb; box-shadow: 0 10px 22px rgba(37,99,235,.2); color: #fff; font-weight: 700; text-decoration: none; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+        .landing-primary:hover, .landing-primary:focus-visible { transform: translateY(-2px); background: #1d4ed8; box-shadow: 0 13px 26px rgba(37,99,235,.25); color: #fff; }
+        .landing-visual { position: relative; display: grid; min-height: 300px; place-items: center; overflow: hidden; border: 1px solid #e6edf8; border-radius: 28px; background: radial-gradient(circle at 72% 22%, rgba(255,255,255,.95), transparent 28%), linear-gradient(145deg,#eaf2ff,#f4f8ff 56%,#e9f7fb); }
+        .landing-visual::before, .landing-visual::after { position: absolute; border: 1px solid rgba(37,99,235,.12); border-radius: 50%; content: ""; }
+        .landing-visual::before { width: 260px; height: 260px; }
+        .landing-visual::after { width: 340px; height: 340px; }
+        .landing-visual-card { position: relative; z-index: 1; width: min(78%, 330px); padding: 24px; border: 1px solid rgba(226,232,240,.95); border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 24px 55px rgba(37,69,127,.14); }
+        .landing-visual-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #edf1f7; }
+        .landing-visual-title { color: #26354d; font-size: 14px; font-weight: 750; }
+        .landing-live { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 999px; background: #ecfdf5; color: #15803d; font-size: 10px; font-weight: 750; }
+        .landing-live::before { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; content: ""; }
+        .landing-visual-question { margin: 19px 0 14px; color: #26354d; font-size: 13px; font-weight: 650; line-height: 1.5; }
+        .landing-answer { display: flex; align-items: center; gap: 9px; margin-top: 8px; padding: 10px 11px; border: 1px solid #e7edf5; border-radius: 10px; color: #66758b; font-size: 11px; }
+        .landing-answer i { color: #2563eb; }
+        .landing-answer.selected { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+        .landing-roles-heading { margin: 0 0 22px; color: #15213a; font-size: clamp(23px, 3vw, 30px); font-weight: 800; letter-spacing: -.03em; }
+        .landing-role-cards { display: flex; align-items: stretch; gap: 22px; }
+        .landing-role-card { display: flex; min-width: 0; flex: 1 1 0; flex-direction: column; padding: clamp(24px, 3.3vw, 36px); border: 1px solid #e5eaf2; border-radius: 20px; background: #fff; box-shadow: 0 14px 38px rgba(51,65,150,.06); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+        .landing-role-card:hover { transform: translateY(-3px); border-color: #cbdaf4; box-shadow: 0 20px 44px rgba(51,65,150,.1); }
+        .landing-role-icon { display: grid; width: 48px; height: 48px; place-items: center; margin-bottom: 18px; border-radius: 14px; background: #eff6ff; color: #2563eb; font-size: 22px; }
+        .landing-role-card h2 { margin: 0 0 12px; color: #172033; font-size: 22px; font-weight: 800; }
+        .landing-role-card p { flex: 1 1 auto; margin: 0 0 24px; color: #607087; font-size: 15px; line-height: 1.8; }
+        .landing-role-button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 9px; align-self: flex-start; padding: 0 17px; border: 1px solid #cbdaf4; border-radius: 11px; background: #fff; color: #1d4ed8; font-size: 14px; font-weight: 750; text-decoration: none; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+        .landing-role-button:hover, .landing-role-button:focus-visible { border-color: #2563eb; background: #2563eb; color: #fff; }
+        .landing-info-section { margin-top: clamp(56px, 8vw, 88px); }
+        .landing-section-heading { margin: 0 0 24px; color: #15213a; font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -.035em; }
+        .landing-steps-grid, .landing-features-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .landing-step-card { min-width: 0; padding: 26px; border: 1px solid #e5eaf2; border-radius: 18px; background: #fff; box-shadow: 0 12px 32px rgba(51,65,150,.055); }
+        .landing-step-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; color: #64748b; font-size: 12px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+        .landing-step-icon { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; border-radius: 13px; background: #eff6ff; font-size: 22px; }
+        .landing-step-card h3 { margin: 0 0 9px; color: #172033; font-size: 19px; font-weight: 800; }
+        .landing-step-card p { margin: 0; color: #607087; font-size: 14px; line-height: 1.75; }
+        .landing-features-panel { padding: clamp(24px, 4vw, 38px); border: 1px solid #e4ecf8; border-radius: 24px; background: linear-gradient(135deg, #f0f6ff, #f7f9ff 58%, #f1f8fb); }
+        .landing-features-grid { gap: 14px; }
+        .landing-feature-card { display: flex; min-width: 0; align-items: flex-start; gap: 14px; padding: 20px; border: 1px solid rgba(226,232,240,.95); border-radius: 16px; background: rgba(255,255,255,.92); box-shadow: 0 10px 24px rgba(51,65,150,.05); }
+        .landing-feature-icon { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: #eff6ff; color: #2563eb; font-size: 20px; }
+        .landing-feature-card h3 { margin: 2px 0 6px; color: #172033; font-size: 15px; font-weight: 800; }
+        .landing-feature-card p { margin: 0; color: #607087; font-size: 13px; line-height: 1.65; }
+        .landing-footer { margin-top: 20px; background: #172033; color: #cbd5e1; }
+        .landing-footer-main { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(150px, .7fr)); gap: clamp(30px, 7vw, 90px); padding-top: 54px; padding-bottom: 44px; }
+        .landing-footer-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 13px; color: #fff; font-size: 20px; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
+        .landing-footer-brand:hover { color: #fff; }
+        .landing-footer-brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(191,219,254,.2); border-radius: 12px; background: rgba(59,130,246,.16); color: #bfdbfe; font-size: 18px; }
+        .landing-footer-tagline { max-width: 330px; margin: 0; color: #aab6c8; font-size: 14px; line-height: 1.75; }
+        .landing-footer-column h2 { margin: 4px 0 17px; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+        .landing-footer-links { display: grid; justify-items: start; gap: 12px; }
+        .landing-footer-links a { color: #b7c2d2; font-size: 14px; text-decoration: none; transition: color .18s ease; }
+        .landing-footer-links a:hover, .landing-footer-links a:focus-visible { color: #fff; }
+        .landing-footer-bottom { padding: 18px 0; border-top: 1px solid rgba(203,213,225,.16); color: #9aa8bb; font-size: 12px; text-align: center; }
+        @media (max-width: 991.98px) {
+            .landing-hero { grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr); gap: 28px; }
+            .landing-visual { min-height: 270px; }
+        }
+        @media (max-width: 575.98px) {
+            .landing-navbar-inner { min-height: 68px; flex-wrap: wrap; gap: 10px 14px; padding-top: 10px; padding-bottom: 10px; }
+            .landing-menu-toggle { display: grid; order: 0; }
+            .landing-brand { order: 1; }
+            .landing-nav-actions { order: 3; margin-left: auto; }
+            .landing-login { min-width: 90px; }
+            .landing-nav-collapse { display: none !important; order: 4; flex: 0 0 100%; }
+            .landing-nav-collapse.is-open { display: block !important; }
+            .landing-nav-links { flex-direction: column; align-items: stretch; gap: 0; padding: 8px 0 4px; }
+            .landing-nav-links a { display: block; padding: 11px 4px; }
+        }
+        @media (max-width: 700px) {
+            .landing-content { padding-top: 38px; }
+            .landing-hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 44px; }
+            .landing-visual { min-height: 260px; }
+            .landing-role-cards { flex-direction: column; gap: 16px; }
+            .landing-role-card { flex-basis: auto; }
+            .landing-steps-grid, .landing-features-grid { grid-template-columns: minmax(0, 1fr); }
+            .landing-footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; padding-top: 40px; }
+            .landing-footer-brand-column { grid-column: 1 / -1; }
+        }
+        @media (max-width: 420px) {
+            .landing-navbar-inner { gap: 8px; }
+            .landing-brand { font-size: 17px; }
+            .landing-menu-toggle { width: 38px; height: 38px; }
+            .landing-nav-actions { gap: 7px; }
+            .landing-login { min-width: 82px; padding-right: 12px; padding-left: 12px; }
+            .landing-profile-link { width: 38px; height: 38px; }
+            .landing-hero h1 { font-size: 38px; }
+            .landing-visual { min-height: 235px; border-radius: 20px; }
+            .landing-visual-card { width: 84%; padding: 19px; }
+        }
+        body.landing-page.theme-dark { background: #0d1426; color: #e5e7eb; }
+        body.landing-page.theme-dark .landing-navbar { border-color: rgba(148,163,184,.16); background: rgba(15,25,43,.94); }
+        body.landing-page.theme-dark .landing-nav-links a { color: #c2cede; }
+        body.landing-page.theme-dark .landing-nav-links a:hover { color: #93c5fd; }
+        body.landing-page.theme-dark .landing-hero h1,
+        body.landing-page.theme-dark .landing-roles-heading,
+        body.landing-page.theme-dark .landing-section-heading,
+        body.landing-page.theme-dark .landing-role-card h2,
+        body.landing-page.theme-dark .landing-step-card h3,
+        body.landing-page.theme-dark .landing-feature-card h3 { color: #f1f5f9; }
+        body.landing-page.theme-dark .landing-hero-copy,
+        body.landing-page.theme-dark .landing-role-card p,
+        body.landing-page.theme-dark .landing-step-card p,
+        body.landing-page.theme-dark .landing-feature-card p { color: #adbbcf; }
+        body.landing-page.theme-dark .landing-visual { border-color: rgba(148,163,184,.2); background: radial-gradient(circle at 72% 22%, rgba(51,65,85,.7), transparent 30%), linear-gradient(145deg,#17243a,#142238 56%,#123044); }
+        body.landing-page.theme-dark .landing-visual-card,
+        body.landing-page.theme-dark .landing-role-card,
+        body.landing-page.theme-dark .landing-step-card,
+        body.landing-page.theme-dark .landing-feature-card { border-color: rgba(148,163,184,.17); background: #152238; box-shadow: 0 14px 34px rgba(0,0,0,.2); }
+        body.landing-page.theme-dark .landing-visual-title,
+        body.landing-page.theme-dark .landing-visual-question { color: #e6edf7; }
+        body.landing-page.theme-dark .landing-visual-top,
+        body.landing-page.theme-dark .landing-features-panel { border-color: rgba(148,163,184,.16); }
+        body.landing-page.theme-dark .landing-answer { border-color: rgba(148,163,184,.18); color: #bac7d8; }
+        body.landing-page.theme-dark .landing-answer.selected { border-color: rgba(96,165,250,.36); background: rgba(37,99,235,.14); color: #bfdbfe; }
+        body.landing-page.theme-dark .landing-role-icon,
+        body.landing-page.theme-dark .landing-step-icon,
+        body.landing-page.theme-dark .landing-feature-icon { background: #203553; color: #93c5fd; }
+        body.landing-page.theme-dark .landing-features-panel { background: linear-gradient(135deg,#111e32,#152238 58%,#122636); }
+        body.landing-page.theme-dark .landing-role-button { border-color: rgba(129,158,255,.34); background: #1b2a41; color: #bfdbfe; }
+        body.landing-page.theme-dark .landing-footer { border-color: rgba(148,163,184,.16); background: #09101d; }
+    </style>
+</head>
+<body class="landing-page">
+    <header class="landing-navbar">
+        <nav class="navbar navbar-expand-sm container landing-navbar-inner" aria-label="Main navigation">
+            <button class="landing-menu-toggle" id="landingMenuToggle" type="button"
+                    aria-controls="landingMenuDrawer" aria-expanded="false" aria-label="Open navigation menu">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <a class="info-brand landing-brand" href="{% url 'home' %}">
+                <span class="info-brand-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+                <span>Edu<span>Verse</span></span>
+            </a>
+            <div class="collapse landing-nav-collapse" id="landingNav">
+                <ul class="landing-nav-links">
+                    <li><a href="{% url 'about' %}">About</a></li>
+                    <li><a href="{% url 'faq' %}">FAQ</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+            <div class="landing-nav-actions">
+                <a class="btn btn-primary landing-login" href="{% url 'login' %}">Login</a>
+                {% if user.is_authenticated %}
+                    <div class="dashboard-profile">
+                        <button class="dashboard-profile-trigger" id="landingProfileToggle" type="button"
+                                aria-label="Open profile menu" aria-expanded="false" aria-controls="landingProfileMenu">
+                            <span class="dashboard-avatar">{{ user.first_name|default:user.username|first|upper }}</span>
+                            <span class="dashboard-profile-name">{{ user.get_full_name|default:user.username }}</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="dashboard-profile-menu" id="landingProfileMenu" hidden>
+                            <div class="dashboard-profile-summary">
+                                <span class="dashboard-avatar">{{ user.first_name|default:user.username|first|upper }}</span>
+                                <span>
+                                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                    <small>{{ user.get_role_display }} account</small>
+                                </span>
+                            </div>
+                            <a href="{% url 'profile_settings' %}?section=personal"><i class="bi bi-person" aria-hidden="true"></i> View Profile</a>
+                            <a href="{% url 'profile_settings' %}?section=personal"><i class="bi bi-gear" aria-hidden="true"></i> Account Settings</a>
+                            <a href="{% url 'faq' %}"><i class="bi bi-question-circle" aria-hidden="true"></i> Help Center</a>
+                            <a class="dashboard-menu-logout" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <button class="landing-drawer-scrim" id="landingMenuScrim" type="button" aria-label="Close navigation menu" hidden></button>
+    <aside class="landing-drawer" id="landingMenuDrawer" aria-label="Main menu" aria-hidden="true" hidden>
+        <div class="landing-drawer-heading"><span>EduVerse menu</span><button class="landing-drawer-close" id="landingMenuClose" type="button" aria-label="Close menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+        <nav class="landing-drawer-links">
+            <a href="{% url 'home' %}#roles"><i class="bi bi-people" aria-hidden="true"></i> For teachers and students</a>
+            {% if user.is_authenticated %}
+                {% if user.role == 'teacher' %}
+                    <a href="{% url 'teacher_dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i> Teacher dashboard</a>
+                    <a href="{% url 'exam_list' %}"><i class="bi bi-journals" aria-hidden="true"></i> Exams</a>
+                {% else %}
+                    <a href="{% url 'student_dashboard' %}"><i class="bi bi-speedometer2" aria-hidden="true"></i> Student dashboard</a>
+                {% endif %}
+                <a href="{% url 'profile_settings' %}"><i class="bi bi-person" aria-hidden="true"></i> Profile settings</a>
+            {% else %}
+                <a href="{% url 'login' %}?next={% url 'student_dashboard' %}"><i class="bi bi-journal-check" aria-hidden="true"></i> Browse available exams</a>
+                <a href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Log in</a>
+                <a href="{% url 'register' %}"><i class="bi bi-person-plus" aria-hidden="true"></i> Create account</a>
+            {% endif %}
+            <span class="landing-drawer-divider"></span>
+            <a href="{% url 'faq' %}"><i class="bi bi-question-circle" aria-hidden="true"></i> FAQ</a>
+            <a href="{% url 'about' %}"><i class="bi bi-info-circle" aria-hidden="true"></i> About</a>
+            <a href="{% url 'contact' %}"><i class="bi bi-envelope" aria-hidden="true"></i> Contact</a>
+        </nav>
+    </aside>
+
+    <main class="container landing-content">
+        <section class="landing-hero" aria-labelledby="landingTitle">
+            <div>
+                <span class="landing-eyebrow"><i class="bi bi-shield-check" aria-hidden="true"></i> Online examination system</span>
+                <h1 id="landingTitle">Create, take, and review exams with confidence.</h1>
+                <p class="landing-hero-copy">A focused exam platform that helps teachers prepare assessments and gives students a clear, reliable place to practise.</p>
+                <a class="landing-primary" href="{% url 'login' %}?next={% url 'student_dashboard' %}">
+                    Browse available exams <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="landing-visual" aria-label="Example online exam interface" role="img">
+                <div class="landing-visual-card" aria-hidden="true">
+                    <div class="landing-visual-top"><span class="landing-visual-title">Practice assessment</span><span class="landing-live">Exam ready</span></div>
+                    <p class="landing-visual-question">Which option best describes a well-designed online test?</p>
+                    <div class="landing-answer"><i class="bi bi-circle" aria-hidden="true"></i> Clear questions and fair timing</div>
+                    <div class="landing-answer selected"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Focused, easy to complete</div>
+                    <div class="landing-answer"><i class="bi bi-circle" aria-hidden="true"></i> Simple result review</div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="rolesTitle">
+            <h2 class="landing-roles-heading" id="rolesTitle">One platform for teaching and practice</h2>
+            <div class="landing-role-cards">
+                <article class="landing-role-card">
+                    <span class="landing-role-icon"><i class="bi bi-person-workspace" aria-hidden="true"></i></span>
+                    <h2>For Teachers</h2>
+                    <p>Design question papers, set strict timers, publish exams in one click, and let our system grade students’ papers.</p>
+                    <a class="landing-role-button" href="{% url 'login' %}">Create a Test <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                </article>
+                <article class="landing-role-card">
+                    <span class="landing-role-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
+                    <h2>For Students</h2>
+                    <p>Find available exams, take them in a secure live-timer environment, and get detailed results right away to understand your weak areas.</p>
+                    <a class="landing-role-button" href="{% url 'login' %}">Attempt an Exam <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                </article>
+            </div>
+        </section>
+
+        <section class="landing-info-section" aria-labelledby="howItWorksTitle">
+            <h2 class="landing-section-heading" id="howItWorksTitle">How It Works</h2>
+            <div class="landing-steps-grid">
+                <article class="landing-step-card">
+                    <div class="landing-step-meta"><span class="landing-step-icon" aria-hidden="true">📝</span> Step 1</div>
+                    <h3>Design</h3>
+                    <p>Teachers can design new question papers in just a few minutes.</p>
+                </article>
+                <article class="landing-step-card">
+                    <div class="landing-step-meta"><span class="landing-step-icon" aria-hidden="true">⏱️</span> Step 2</div>
+                    <h3>Attempt</h3>
+                    <p>Students take exams in a secure environment with a strict live timer.</p>
+                </article>
+                <article class="landing-step-card">
+                    <div class="landing-step-meta"><span class="landing-step-icon" aria-hidden="true">📊</span> Step 3</div>
+                    <h3>Analyze</h3>
+                    <p>The system automatically grades the papers and generates detailed scorecards.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="landing-info-section landing-features-panel" aria-labelledby="whyChooseTitle">
+            <h2 class="landing-section-heading" id="whyChooseTitle">Why Choose EduVerse?</h2>
+            <div class="landing-features-grid">
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">⏱️</span>
+                    <div><h3>Strict Live Timer</h3><p>Every exam attempt follows a clear, fixed countdown.</p></div>
+                </article>
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">📊</span>
+                    <div><h3>Instant Auto-Grading</h3><p>Students can review scores as soon as grading is complete.</p></div>
+                </article>
+                <article class="landing-feature-card">
+                    <span class="landing-feature-icon" aria-hidden="true">🔒</span>
+                    <div><h3>Secure Environment</h3><p>A focused exam space with clear controls for each attempt.</p></div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <div class="container landing-footer-main">
+            <div class="landing-footer-brand-column">
+                <a class="landing-footer-brand" href="{% url 'home' %}">
+                    <span class="landing-footer-brand-icon"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i></span>
+                    <span>EduVerse</span>
+                </a>
+                <p class="landing-footer-tagline">Online examinations made clear and accessible.</p>
+            </div>
+            <nav class="landing-footer-column" aria-label="Quick links">
+                <h2>Quick Links</h2>
+                <div class="landing-footer-links">
+                    <a href="{% url 'about' %}">About</a>
+                    <a href="{% url 'faq' %}">FAQ</a>
+                    <a href="{% url 'contact' %}">Contact</a>
+                </div>
+            </nav>
+            <nav class="landing-footer-column" aria-label="Legal links">
+                <h2>Legal</h2>
+                <div class="landing-footer-links">
+                    <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+                    <a href="{% url 'terms_of_service' %}">Terms of Service</a>
+                </div>
+            </nav>
+        </div>
+        <div class="landing-footer-bottom">&copy; 2026 EduVerse. All rights reserved.</div>
+    </footer>
+    <script src="{% static 'accounts/javascript/theme.js' %}?v=1" defer></script>
+    <script>
+        const landingMenuButton = document.querySelector('#landingMenuToggle');
+        const landingMenu = document.querySelector('#landingMenuDrawer');
+        const landingMenuScrim = document.querySelector('#landingMenuScrim');
+        const landingMenuClose = document.querySelector('#landingMenuClose');
+        const landingProfileToggle = document.querySelector('#landingProfileToggle');
+        const landingProfileMenu = document.querySelector('#landingProfileMenu');
+        function setLandingMenuOpen(isOpen) {
+            landingMenu.hidden = !isOpen;
+            landingMenuScrim.hidden = !isOpen;
+            landingMenu.setAttribute('aria-hidden', String(!isOpen));
+            landingMenuButton.setAttribute('aria-expanded', String(isOpen));
+            landingMenuButton.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+            document.body.classList.toggle('landing-menu-open', isOpen);
+            if (isOpen) landingMenuClose.focus(); else landingMenuButton.focus();
+        }
+        landingMenuButton.addEventListener('click', () => setLandingMenuOpen(true));
+        landingMenuClose.addEventListener('click', () => setLandingMenuOpen(false));
+        landingMenuScrim.addEventListener('click', () => setLandingMenuOpen(false));
+        landingMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setLandingMenuOpen(false)));
+        document.addEventListener('keydown', event => { if (event.key === 'Escape' && !landingMenu.hidden) setLandingMenuOpen(false); });
+        if (landingProfileToggle && landingProfileMenu) {
+            landingProfileToggle.addEventListener('click', event => {
+                event.stopPropagation();
+                landingProfileMenu.hidden = !landingProfileMenu.hidden;
+                landingProfileToggle.setAttribute('aria-expanded', String(!landingProfileMenu.hidden));
+            });
+            document.addEventListener('click', event => {
+                if (!landingProfileMenu.contains(event.target) && !landingProfileToggle.contains(event.target)) {
+                    landingProfileMenu.hidden = true;
+                    landingProfileToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !landingProfileMenu.hidden) {
+                    landingProfileMenu.hidden = true;
+                    landingProfileToggle.setAttribute('aria-expanded', 'false');
+                    landingProfileToggle.focus();
+                }
+            });
+        }
+    </script>
+</body>
+</html>

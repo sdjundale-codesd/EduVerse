@@ -1,0 +1,116 @@
+{% extends 'exams/base.html' %}
+{% load static %}
+
+{% block title %}Exams | EduVerse{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'exams/css/exam_management.css' %}?v=8">
+{% endblock %}
+
+{% block content %}
+    <section class="page-intro teacher-page-intro">
+        <div>
+            <span class="eyebrow"><i class="bi bi-journals"></i> YOUR ASSESSMENTS</span>
+            <h2>Exams</h2>
+            <p>Find a draft to continue or manage an assessment already shared with students.</p>
+        </div>
+        <a class="button button-primary" href="{% url 'create_exam' %}"><i class="bi bi-plus-lg"></i> Create exam</a>
+    </section>
+
+    <div class="exam-list-summary" aria-label="Exam counts">
+        <span><i class="bi bi-files"></i> {{ exams|length }} total</span>
+        <span><i class="bi bi-broadcast"></i> {{ published_count }} published</span>
+        <span><i class="bi bi-file-earmark-text"></i> {{ draft_count }} drafts</span>
+    </div>
+
+    <section class="panel exam-management-panel exam-list-panel" aria-labelledby="examListHeading">
+        <div class="exam-list-toolbar">
+            <div class="panel-heading">
+                <div class="heading-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+                <div><h3 id="examListHeading">All exams</h3><p>Choose an exam to continue its setup or review its paper.</p></div>
+            </div>
+            <div class="exam-list-filters">
+                <label class="exam-list-search"><i class="bi bi-search"></i><input type="search" id="examListSearch" placeholder="Search title, subject, or class" aria-label="Search exams"></label>
+                <label class="exam-list-status"><span>Status</span><select id="examStatusFilter" class="form-select" aria-label="Filter exams by status"><option value="all">All</option><option value="draft">Drafts</option><option value="published">Published</option></select></label>
+            </div>
+        </div>
+
+        {% if exams %}
+            <div class="exam-management-grid" id="teacherExamList">
+                {% for exam in exams %}
+                    <article class="card exam-management-card" data-status="{% if exam.is_published %}published{% else %}draft{% endif %}" data-search="{{ exam.title|lower }} {{ exam.subject|lower }} {{ exam.target_class|lower }}">
+                        <div class="card-body">
+                            <div class="exam-management-card-heading">
+                                <span class="type-badge{% if exam.is_published %} is-published{% endif %}">{% if exam.is_published %}Published{% else %}Draft{% endif %}</span>
+                                <span class="exam-management-mode">{% if exam.delivery_mode == 'live' %}Live exam{% else %}Practice{% endif %}</span>
+                            </div>
+                            <div class="exam-list-card-title"><h4>{{ exam.title }}</h4><p>{{ exam.subject }}{% if exam.target_class %} · {{ exam.target_class }}{% else %} · Class not set{% endif %}</p></div>
+                            <div class="exam-management-meta">
+                                <span><i class="bi bi-patch-question"></i> {{ exam.paper_question_count }} question{{ exam.paper_question_count|pluralize }}</span>
+                                <span><i class="bi bi-clock"></i> {{ exam.duration_minutes }} min</span>
+                                <span><i class="bi bi-award"></i> {{ exam.total_marks }} marks</span>
+                            </div>
+                            <div class="exam-list-readiness {% if exam.is_published or exam.publish_ready %}is-ready{% endif %}">
+                                {% if exam.is_published %}<i class="bi bi-check-circle"></i> Published for students{% elif exam.publish_ready %}<i class="bi bi-check-circle"></i> Ready to publish{% else %}<i class="bi bi-exclamation-circle"></i> Add valid questions and check marks before publishing{% endif %}
+                            </div>
+                            {% if exam.scheduled_start %}<p class="exam-management-schedule"><i class="bi bi-calendar-event"></i> {{ exam.scheduled_start|date:"M j, Y · g:i A T" }}</p>{% endif %}
+                            <div class="exam-list-card-actions">
+                                {% if exam.is_published %}
+                                    <a class="button button-primary" href="{% url 'student_results' %}?exam={{ exam.pk }}">View results <i class="bi bi-arrow-right"></i></a>
+                                {% else %}
+                                    <a class="button button-primary" href="{% url 'manage_questions' %}?exam={{ exam.pk }}">Continue setup <i class="bi bi-arrow-right"></i></a>
+                                {% endif %}
+                                <details class="exam-card-more">
+                                    <summary aria-label="More actions for {{ exam.title }}"><i class="bi bi-three-dots"></i><span>More</span></summary>
+                                    <div class="exam-card-more-menu">
+                                        {% if not exam.has_attempts %}<a href="{% url 'create_exam' %}?edit={{ exam.pk }}"><i class="bi bi-pencil"></i> Edit details</a>{% endif %}
+                                        <form method="post" action="{% url 'exam_list' %}">
+                                            {% csrf_token %}<input type="hidden" name="action" value="toggle_exam_publication"><input type="hidden" name="exam_id" value="{{ exam.pk }}">
+                                            <button type="submit"><i class="bi bi-{% if exam.is_published %}eye-slash{% else %}broadcast{% endif %}"></i>{% if exam.is_published %}Unpublish{% else %}Publish{% endif %}</button>
+                                        </form>
+                                        {% if not exam.has_attempts %}<form method="post" action="{% url 'exam_list' %}" data-confirm="Delete {{ exam.title }} and all of its questions? This cannot be undone.">
+                                            {% csrf_token %}<input type="hidden" name="action" value="delete_exam"><input type="hidden" name="exam_id" value="{{ exam.pk }}">
+                                            <button class="is-danger" type="submit"><i class="bi bi-trash3"></i> Delete exam</button>
+                                        </form>{% endif %}
+                                    </div>
+                                </details>
+                                {% if exam.has_attempts %}<span class="exam-management-lock"><i class="bi bi-lock"></i> Settings locked after attempts</span>{% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+            <p class="exam-list-empty-filter" id="examListNoMatch" hidden>No exams match your search or filter.</p>
+        {% else %}
+            <div class="teacher-empty-state">
+                <span><i class="bi bi-journal-plus"></i></span><strong>No exams yet</strong>
+                <p>Create your first exam, then add questions and publish it for students.</p>
+                <a class="button button-primary" href="{% url 'create_exam' %}">Create your first exam</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script>
+        (() => {
+            const search = document.getElementById('examListSearch');
+            const status = document.getElementById('examStatusFilter');
+            const cards = [...document.querySelectorAll('#teacherExamList .exam-management-card')];
+            const empty = document.getElementById('examListNoMatch');
+            const update = () => {
+                const query = (search?.value || '').trim().toLowerCase();
+                const selected = status?.value || 'all';
+                let visible = 0;
+                cards.forEach(card => {
+                    const matches = card.dataset.search.includes(query) && (selected === 'all' || card.dataset.status === selected);
+                    card.hidden = !matches;
+                    if (matches) visible += 1;
+                });
+                if (empty) empty.hidden = visible > 0;
+            };
+            search?.addEventListener('input', update);
+            status?.addEventListener('change', update);
+        })();
+    </script>
+{% endblock %}

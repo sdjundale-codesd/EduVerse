@@ -1,0 +1,61 @@
+{% extends 'exams/base.html' %}
+{% load static %}
+
+{% block title %}Preview: {{ exam.title }}{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'exams/css/exam_management.css' %}?v=8">
+{% endblock %}
+
+{% block content %}
+    <section class="page-intro teacher-page-intro">
+        <div>
+            <span class="eyebrow"><i class="bi bi-eye"></i> PREVIEW · STUDENT VIEW</span>
+            <h2>{{ exam.title }}</h2>
+            <p>{{ exam.subject }}{% if exam.target_class %} · {{ exam.target_class }}{% endif %} · {{ exam.duration_minutes }} minutes · {{ exam.total_marks }} marks</p>
+        </div>
+        <div class="exam-preview-actions">
+            <a class="button button-secondary" href="{% url 'manage_questions' %}?exam={{ exam.pk }}"><i class="bi bi-arrow-left"></i> Back to paper</a>
+            {% if exam.is_published %}
+                <span class="type-badge is-published"><i class="bi bi-check-circle"></i> Published</span>
+            {% elif preview_ready %}
+                <form method="post" action="{% url 'exam_list' %}">
+                    {% csrf_token %}<input type="hidden" name="action" value="toggle_exam_publication"><input type="hidden" name="exam_id" value="{{ exam.pk }}">
+                    <button class="button button-primary" type="submit"><i class="bi bi-broadcast"></i> Publish exam</button>
+                </form>
+            {% else %}
+                <button class="button button-primary" type="button" disabled title="Resolve the paper warnings before publishing"><i class="bi bi-lock"></i> Fix paper to publish</button>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="preview-only-notice"><i class="bi bi-info-circle"></i><span><strong>Preview only</strong> This view does not start an attempt or save answers.</span></div>
+    {% if not preview_ready %}
+        <div class="preview-readiness-warning" role="status"><i class="bi bi-exclamation-triangle"></i><span><strong>{% if exam.is_published %}This published paper needs attention.{% else %}Review this paper before publishing.{% endif %}</strong> Selected questions total {{ paper_total_marks }} marks; this exam is configured for {{ exam.total_marks }}. Check question types and MCQ answer keys too.{% if has_attempts %} Editing is locked because student attempts have started.{% endif %}</span></div>
+    {% endif %}
+
+    <section class="panel exam-preview-panel" aria-label="Student exam preview">
+        <div class="exam-preview-instructions">
+            <div><span class="eyebrow">{{ exam.get_exam_type_display }}</span><h3>Before you begin</h3></div>
+            <p>{{ exam.instructions|default:"Read each question carefully. Your answers will be submitted when you finish the assessment." }}</p>
+            <span class="preview-total-marks"><i class="bi bi-award"></i> {{ exam.total_marks }} marks</span>
+        </div>
+        {% if questions %}
+            <ol class="exam-preview-question-list">
+                {% for question in questions %}
+                    <li class="exam-preview-question">
+                        <div class="exam-preview-question-heading"><strong>{{ question.text }}</strong><span>{{ question.marks }} mark{{ question.marks|pluralize }}</span></div>
+                        {% if question.q_type == 'mcq' %}
+                            <ul>{% for option in question.options.all %}<li><span>{{ forloop.counter }}.</span> {{ option.text }}</li>{% endfor %}</ul>
+                        {% else %}
+                            <div class="preview-answer-space">Your written answer will go here.</div>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <div class="teacher-empty-state"><span><i class="bi bi-inbox"></i></span><strong>No questions in this paper yet</strong><p>Add questions before previewing the student paper.</p><a class="button button-primary" href="{% url 'manage_questions' %}?exam={{ exam.pk }}">Add questions</a></div>
+        {% endif %}
+        <div class="exam-preview-footer"><span><i class="bi bi-stopwatch"></i> {{ exam.duration_minutes }} minutes</span><strong>{{ questions|length }} questions · {{ exam.total_marks }} marks</strong></div>
+    </section>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'exams/base.html' %}
+{% load static %}
+
+{% block title %}{% if editing_exam %}Edit exam{% else %}Create exam{% endif %}{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'exams/css/exam_management.css' %}?v=8">
+{% endblock %}
+
+{% block content %}
+    <section class="page-intro teacher-page-intro">
+        <div>
+            <span class="eyebrow"><i class="bi bi-1-circle"></i> EXAM SETUP · STEP 1 OF 3</span>
+            <h2>{% if editing_exam %}Edit exam details{% else %}Create an exam{% endif %}</h2>
+            <p>Set the class, format, timing, marks, and instructions. You can add questions next.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'exam_list' %}"><i class="bi bi-arrow-left"></i> Back to exams</a>
+    </section>
+
+    <nav class="exam-setup-steps" aria-label="Exam setup progress">
+        <span class="is-current"><b>1</b> Details</span>
+        <span><b>2</b> Questions &amp; paper</span>
+        <span><b>3</b> Preview &amp; publish</span>
+    </nav>
+
+    <section class="panel form-panel exam-form-panel">
+        <div class="panel-heading">
+            <div class="heading-icon"><i class="bi bi-file-earmark-text"></i></div>
+            <div>
+                <h3>{% if editing_exam %}{{ editing_exam.title }}{% else %}Exam details{% endif %}</h3>
+                <p>Fields marked <span class="required-mark">*</span> are required.</p>
+            </div>
+        </div>
+
+        <form method="post" action="{% url 'create_exam' %}" class="stacked-form">
+            {% csrf_token %}
+            <input type="hidden" name="exam_id" value="{{ editing_exam.pk|default:'' }}">
+            <input type="hidden" name="action" value="save_exam">
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+            <fieldset class="exam-form-group">
+                <legend>Exam basics</legend>
+                <div class="field-grid">
+                    <div class="field field-wide">
+                        <label for="{{ form.title.id_for_label }}">Exam title <span class="required-mark">*</span></label>
+                        <div class="input-shell has-icon"><i class="bi bi-pencil-square"></i>{{ form.title }}</div>
+                        {% for error in form.title.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.subject.id_for_label }}">Subject / category <span class="required-mark">*</span></label>
+                        <div class="input-shell has-icon"><i class="bi bi-book"></i>{{ form.subject }}</div>
+                        {% for error in form.subject.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.target_class.id_for_label }}">Target class / cohort</label>
+                        <div class="input-shell has-icon"><i class="bi bi-people"></i>{{ form.target_class }}</div>
+                        <small class="field-hint">Optional, for example BCA Year 3.</small>
+                        {% for error in form.target_class.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.exam_type.id_for_label }}">Assessment format</label>
+                        <div class="input-shell has-icon"><i class="bi bi-ui-checks"></i>{{ form.exam_type }}</div>
+                        {% for error in form.exam_type.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.delivery_mode.id_for_label }}">Exam mode</label>
+                        <div class="input-shell has-icon"><i class="bi bi-broadcast"></i>{{ form.delivery_mode }}</div>
+                        {% for error in form.delivery_mode.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="exam-form-group">
+                <legend>Schedule &amp; attempts</legend>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="{{ form.scheduled_start.id_for_label }}">Live exam date &amp; time</label>
+                        <div class="input-shell has-icon"><i class="bi bi-calendar-event"></i>{{ form.scheduled_start }}</div>
+                        <small class="field-hint">Required for Live exams. Time zone: {{ time_zone }}.</small>
+                        {% for error in form.scheduled_start.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.max_attempts.id_for_label }}">Maximum attempts</label>
+                        <div class="input-shell has-icon"><i class="bi bi-arrow-repeat"></i>{{ form.max_attempts }}</div>
+                        <small class="field-hint">Live exams allow one attempt; practice exams can allow more.</small>
+                        {% for error in form.max_attempts.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.duration.id_for_label }}">Duration <span class="required-mark">*</span></label>
+                        <div class="input-shell has-icon input-suffix"><i class="bi bi-clock"></i>{{ form.duration }}<span>minutes</span></div>
+                        {% for error in form.duration.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="exam-form-group">
+                <legend>Marks &amp; instructions</legend>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="{{ form.total_marks.id_for_label }}">Total marks <span class="required-mark">*</span></label>
+                        <div class="input-shell has-icon"><i class="bi bi-award"></i>{{ form.total_marks }}</div>
+                        {% for error in form.total_marks.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.passing_marks.id_for_label }}">Passing marks <span class="required-mark">*</span></label>
+                        <div class="input-shell has-icon"><i class="bi bi-check2-circle"></i>{{ form.passing_marks }}</div>
+                        {% for error in form.passing_marks.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field field-wide">
+                        <label for="{{ form.instructions.id_for_label }}">Instructions for students</label>
+                        <div class="input-shell">{{ form.instructions }}</div>
+                        <small class="field-hint">Add permitted materials or submission guidance.</small>
+                        {% for error in form.instructions.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-actions exam-form-actions">
+                <span class="form-note"><i class="bi bi-info-circle"></i> Save keeps this exam as a draft. It will not be visible to students until published.</span>
+                {% if editing_exam %}<a class="button button-secondary" href="{% url 'exam_list' %}">Cancel</a>{% endif %}
+                <button class="button button-primary" type="submit">{% if editing_exam %}Save changes{% else %}Save draft &amp; add questions{% endif %} <i class="bi bi-arrow-right"></i></button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

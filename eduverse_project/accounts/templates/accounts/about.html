@@ -1,0 +1,54 @@
+{% extends 'accounts/info_page_base.html' %}
+
+{% block title %}About Us | EduVerse{% endblock %}
+
+{% block content %}
+<section class="info-hero">
+    <div class="container info-hero-content">
+        <span class="info-eyebrow"><i class="bi bi-stars"></i> ABOUT EDUVERSE</span>
+        <h1>Learning that moves <span>you forward.</span></h1>
+        <p>We make it easier for every learner to discover new skills, build confidence, and turn curiosity into progress.</p>
+        <a class="btn info-primary-button" href="{% url 'register' %}">Get started <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+</section>
+
+<section class="container info-content">
+    <div class="info-intro-grid">
+        <article class="info-panel mission-panel">
+            <span class="info-icon"><i class="bi bi-bullseye"></i></span>
+            <span class="info-eyebrow">OUR MISSION</span>
+            <h2>Make exam practice accessible to every student.</h2>
+            <p>EduVerse gives teachers a place to prepare assessments and helps students practise, attempt exams, and review their results.</p>
+        </article>
+        <article class="info-panel who-panel">
+            <span class="info-icon"><i class="bi bi-people"></i></span>
+            <span class="info-eyebrow">WHO WE ARE</span>
+            <h2>A practical space for teachers and students.</h2>
+            <p>We are educators, makers, and lifelong learners creating a thoughtful digital home for students and teachers. EduVerse is designed to support practice, teaching, and steady growth.</p>
+        </article>
+    </div>
+
+    <div class="info-section-heading">
+        <span class="info-eyebrow">WHY CHOOSE EDUVERSE</span>
+        <h2>Learning designed for real progress</h2>
+        <p>Useful tools make it easier to stay curious, focused, and moving forward.</p>
+    </div>
+    <div class="row g-4 feature-grid">
+        <div class="col-md-4"><article class="info-panel feature-card"><i class="bi bi-clipboard-check"></i><h3>Practice and review</h3><p>Students can attempt available assessments and check submitted results.</p></article></div>
+        <div class="col-md-4"><article class="info-panel feature-card"><i class="bi bi-graph-up-arrow"></i><h3>Results you can review</h3><p>Keep track of submitted exam attempts and scores in your dashboard.</p></article></div>
+        <div class="col-md-4"><article class="info-panel feature-card"><i class="bi bi-person-workspace"></i><h3>Made for learners and teachers</h3><p>Bring study, assessment, and classroom workflows together in one platform.</p></article></div>
+    </div>
+
+    <div class="info-section-heading team-heading">
+        <span class="info-eyebrow">OUR COMMUNITY</span>
+        <h2>Built with educators and learners</h2>
+        <p>We are growing a community where sharing knowledge is part of the journey.</p>
+    </div>
+    <div class="row g-4 team-grid">
+        <div class="col-sm-6 col-lg-3"><article class="info-panel team-card"><span class="team-avatar"><i class="bi bi-person"></i></span><h3>Assessment Design</h3><p>Making online test creation and practice straightforward.</p></article></div>
+        <div class="col-sm-6 col-lg-3"><article class="info-panel team-card"><span class="team-avatar avatar-teal"><i class="bi bi-easel2"></i></span><h3>Educator Community</h3><p>Supporting teachers as they guide learners.</p></article></div>
+        <div class="col-sm-6 col-lg-3"><article class="info-panel team-card"><span class="team-avatar avatar-purple"><i class="bi bi-code-slash"></i></span><h3>Product Builders</h3><p>Making the platform useful, thoughtful, and reliable.</p></article></div>
+        <div class="col-sm-6 col-lg-3"><article class="info-panel team-card"><span class="team-avatar avatar-green"><i class="bi bi-lightbulb"></i></span><h3>Curious Learners</h3><p>Learning together and shaping what comes next.</p></article></div>
+    </div>
+</section>
+{% endblock %}

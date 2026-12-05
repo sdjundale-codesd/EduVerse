@@ -1,0 +1,506 @@
+{% extends 'exams/base.html' %}
+{% load static %}
+
+{% block title %}Design Question &amp; Test Paper{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'exams/css/exam_management.css' %}?v=8">
+    <style>
+        .question-design-layout > .smart-generation-panel {
+            gap: 12px;
+            padding-top: 16px;
+        }
+
+        .paper-order-workspace {
+            padding-top: 14px;
+        }
+
+        .paper-question-text {
+            color: #0f172a;
+            font-size: 16px;
+        }
+
+        .paper-question-options li,
+        .paper-question-options li > span,
+        .paper-question-select,
+        .paper-question-required {
+            color: #1e293b;
+            font-size: 14.5px;
+        }
+
+        .paper-column-heading p,
+        .paper-empty-state span {
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .paper-question-number {
+            width: max-content;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #eeecff;
+            color: #5146c8;
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        body.theme-dark .paper-question-text {
+            color: #e6edfa;
+        }
+
+        body.theme-dark .paper-question-options li,
+        body.theme-dark .paper-question-options li > span,
+        body.theme-dark .paper-question-select,
+        body.theme-dark .paper-question-required,
+        body.theme-dark .paper-column-heading p,
+        body.theme-dark .paper-empty-state span {
+            color: #a7b3c8;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <div>
+            <span class="eyebrow"><i class="bi bi-pencil-square"></i> EXAM DESIGN WORKSPACE</span>
+            <h2>Build your test paper</h2>
+            <p>Generate questions into Section A, then choose and arrange them in Section B.</p>
+        </div>
+        {% if selected_exam %}
+            <div class="exam-detail-master-actions">
+                <a class="button button-secondary" href="{% url 'create_exam' %}?edit={{ selected_exam.pk }}">
+                    <i class="bi bi-gear"></i> Exam settings
+                </a>
+                <form method="post" action="{% url 'create_exam' %}"
+                      data-confirm="Delete {{ selected_exam.title }} and all of its questions? This cannot be undone.">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_exam">
+                    <input type="hidden" name="exam_id" value="{{ selected_exam.pk }}">
+                    <button class="button button-danger" type="submit" {% if has_attempts %}disabled{% endif %}>
+                        <i class="bi bi-trash3"></i> Delete Exam
+                    </button>
+                </form>
+                {% if has_attempts %}<small>Deletion is locked because student attempts exist.</small>{% endif %}
+            </div>
+        {% else %}
+            <span class="count-pill"><i class="bi bi-shield-check"></i> Teacher workspace</span>
+        {% endif %}
+    </section>
+
+    <nav class="exam-setup-steps" aria-label="Exam setup progress">
+        <a href="{% if selected_exam %}{% url 'create_exam' %}?edit={{ selected_exam.pk }}{% else %}{% url 'create_exam' %}{% endif %}"><b>1</b> Details</a>
+        <span class="is-current"><b>2</b> Questions &amp; paper</span>
+        {% if selected_exam %}<a href="{% url 'exam_preview' selected_exam.pk %}"><b>3</b> Preview</a>{% else %}<span><b>3</b> Preview</span>{% endif %}
+    </nav>
+
+    <div class="question-design-layout">
+        <aside class="panel smart-generation-panel" aria-labelledby="smartGenerationHeading">
+            <div class="panel-heading">
+                <div class="heading-icon"><i class="bi bi-magic"></i></div>
+                <div>
+                    <h3 id="smartGenerationHeading"><span class="design-step-number">1</span> Smart test paper generation</h3>
+                    <p>Use AI to generate questions from PDF, image, or pasted text.</p>
+                </div>
+            </div>
+
+            <details class="question-tool-disclosure" {% if generation_form.errors %}open{% endif %}>
+                <summary><i class="bi bi-cloud-arrow-up"></i><span><strong>Generate questions</strong><small>AI from PDF, text, or image</small></span><i class="bi bi-chevron-down"></i></summary>
+            <form method="post" action="{% url 'manage_questions' %}" enctype="multipart/form-data"
+                  class="stacked-form smart-generation-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate_questions">
+                {{ generation_form.exam }}
+                {% for error in generation_form.exam.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+
+                <div class="field">
+                    <label for="{{ generation_form.source_type.id_for_label }}">Source type</label>
+                    {{ generation_form.source_type }}
+                    {% for error in generation_form.source_type.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+
+                <div class="generation-source-list">
+                <section class="generation-source-card">
+                    <span class="generation-source-icon"><i class="bi bi-file-earmark-pdf"></i></span>
+                    <div class="generation-source-copy">
+                        <strong>Generate from PDF</strong>
+                        <p>Send the PDF directly to Gemini for question generation.</p>
+                    </div>
+                    <span class="coming-soon-badge">Available</span>
+                </section>
+
+                <section class="generation-source-card">
+                    <span class="generation-source-icon"><i class="bi bi-text-paragraph"></i></span>
+                    <div class="generation-source-copy">
+                        <strong>Generate from text</strong>
+                        <p>Paste lesson material or source text for AI question generation.</p>
+                    </div>
+                    <span class="coming-soon-badge">Available</span>
+                    <div class="field generation-source-input" id="generationTextSource">
+                        <label for="{{ generation_form.source_text.id_for_label }}">Question text</label>
+                        {{ generation_form.source_text }}
+                        {% for error in generation_form.source_text.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </section>
+
+                <section class="generation-source-card">
+                    <span class="generation-source-icon"><i class="bi bi-image"></i></span>
+                    <div class="generation-source-copy">
+                        <strong>Generate from image</strong>
+                        <p>Send clear photographs or screenshots directly to Gemini.</p>
+                    </div>
+                    <span class="coming-soon-badge">Available</span>
+                </section>
+
+                    <div class="field generation-source-input" id="generationFileSource">
+                        <label for="{{ generation_form.source_file.id_for_label }}" id="generationFileLabel">Choose a PDF file</label>
+                        {{ generation_form.source_file }}
+                        <small class="field-hint">Maximum file size: 8 MB. Uploaded files are processed temporarily and not saved.</small>
+                        {% for error in generation_form.source_file.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="{{ generation_form.question_count.id_for_label }}">Number of questions</label>
+                    {{ generation_form.question_count }}
+                    {% for error in generation_form.question_count.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+
+                <div class="generation-format-hint">
+                    <strong>AI-generated question format</strong>
+                    <span>Gemini creates questions matching this exam's MCQ, descriptive, or mixed format. Review every generated question before moving it to the final paper.</span>
+                </div>
+
+                <div class="form-actions">
+                    <span class="form-note"><i class="bi bi-shield-lock"></i> Generated questions start in Section A. Select the ones to include in Section B.</span>
+                    <button class="button button-primary" type="submit" {% if not selected_exam %}disabled{% endif %}>
+                        <i class="bi bi-magic"></i> Generate and add questions
+                    </button>
+                </div>
+            </form>
+            </details>
+
+            <section class="paper-order-workspace" aria-labelledby="paperOrderHeading">
+                <div class="panel-heading">
+                    <div class="heading-icon"><i class="bi bi-layout-split"></i></div>
+                    <div>
+                        <h3 id="paperOrderHeading"><span class="design-step-number">A</span> Arrange paper questions</h3>
+                        <p>Tick a question in A to add it to B. Use the arrows in B to set the final order.</p>
+                    </div>
+                </div>
+
+                <form method="get" action="{% url 'manage_questions' %}" class="paper-exam-selector">
+                    <div class="field">
+                        <label for="paperExamSelect">Select exam and subject</label>
+                        <select class="form-select" name="exam" id="paperExamSelect" required>
+                            <option value="">Choose an exam</option>
+                            {% for exam in exams %}
+                                <option value="{{ exam.pk }}" {% if selected_exam.pk == exam.pk %}selected{% endif %}>
+                                    {{ exam.title }} — {{ exam.subject }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="button button-secondary" type="submit">
+                        <i class="bi bi-arrow-repeat"></i> Load paper
+                    </button>
+                </form>
+
+                {% if selected_exam %}
+                    <div class="paper-selected-exam">
+                        <strong>{{ selected_exam.title }}</strong>
+                        <span>{{ selected_exam.subject }} · {{ selected_exam.get_exam_type_display }}</span>
+                        <a class="button button-secondary" href="{% url 'exam_preview' selected_exam.pk %}"><i class="bi bi-eye"></i> Preview as student</a>
+                    </div>
+
+                    <div class="question-action-forms" hidden>
+                        {% for question in question_action_forms %}
+                            <form method="post" action="{% url 'manage_questions' %}?exam={{ selected_exam.pk }}"
+                                  id="deleteQuestionForm-{{ question.pk }}"
+                                  data-confirm="Delete this question from {{ selected_exam.title }}?">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_question">
+                                <input type="hidden" name="question_id" value="{{ question.pk }}">
+                            </form>
+                        {% endfor %}
+                    </div>
+
+                    <form method="post" action="{% url 'manage_questions' %}?exam={{ selected_exam.pk }}"
+                          id="clearGeneratedPoolForm"
+                          data-confirm="Clear the generated questions still in Section A? Questions already in Section B will be kept.">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="clear_generated_pool">
+                        <input type="hidden" name="exam_id" value="{{ selected_exam.pk }}">
+                    </form>
+
+                    <form method="post" action="{% url 'manage_questions' %}?exam={{ selected_exam.pk }}"
+                          class="paper-designer-form" id="paperDesignerForm"
+                          data-paper-locked="{% if has_attempts %}true{% else %}false{% endif %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="save_paper_order">
+                        <input type="hidden" name="exam_id" value="{{ selected_exam.pk }}">
+                        <div id="paperQuestionIds"></div>
+
+                        <div class="paper-designer-columns">
+                            <section class="paper-designer-column" aria-labelledby="sourcePoolHeading">
+                                <div class="paper-column-heading">
+                                    <div>
+                                        <h4 id="sourcePoolHeading">A · Generated Questions</h4>
+                                        <p>Tick a question to include it in the final paper.</p>
+                                    </div>
+                                    <div class="paper-column-tools">
+                                        <span class="count-pill"><span id="paperPoolCount">{{ generated_pool|length }}</span> available</span>
+                                        <label class="paper-question-select">
+                                            <input type="checkbox" id="selectAllSourceQuestions"
+                                                   {% if not generated_pool or has_attempts %}disabled{% endif %}>
+                                            <span>Select All</span>
+                                        </label>
+                                        <a class="button button-secondary paper-question-action"
+                                           href="#finalPaperHeading">
+                                            <i class="bi bi-arrow-down"></i> Final paper
+                                        </a>
+                                        <button class="button button-secondary paper-question-action"
+                                                type="button" data-paper-add-all
+                                                {% if not generated_pool or has_attempts %}disabled{% endif %}>
+                                            <i class="bi bi-check2-all"></i> Add all
+                                        </button>
+                                        <button class="button button-secondary paper-question-action"
+                                                type="submit" form="clearGeneratedPoolForm"
+                                                {% if not generated_pool or has_attempts %}disabled{% endif %}>
+                                            <i class="bi bi-trash3"></i> Clear parsed questions
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="paper-question-list paper-source-pool" id="generatedQuestionPool">
+                                    {% for source_group in source_groups %}
+                                        <section class="paper-source-group" aria-labelledby="sourceGroup-{{ source_group.value }}">
+                                            <h5 id="sourceGroup-{{ source_group.value }}">
+                                                <i class="bi bi-{% if source_group.value == 'pdf' %}file-earmark-pdf{% elif source_group.value == 'image' %}image{% else %}text-paragraph{% endif %}"></i>
+                                                {{ source_group.label }} <span data-source-count>{{ source_group.questions|length }}</span>
+                                            </h5>
+                                            <div class="paper-question-list" data-source-list="{{ source_group.value }}">
+                                                {% for question in source_group.questions %}
+                                                    {% include 'exams/partials/paper_question_card.html' with question=question location='pool' locked=has_attempts %}
+                                                {% endfor %}
+                                            </div>
+                                        </section>
+                                    {% endfor %}
+                                    <div class="paper-empty-state" id="paperPoolEmpty" {% if generated_pool %}hidden{% endif %}>
+                                        <i class="bi bi-inbox"></i>
+                                        {% if generated_question_count %}
+                                            <strong>All generated questions are already in the paper</strong>
+                                            <span>{{ selected_generated_count }} generated question{{ selected_generated_count|pluralize }} selected. Remove a generated question from B to return it here.</span>
+                                        {% else %}
+                                            <strong>No generated questions for this exam yet</strong>
+                                            <span>Use Smart test paper generation above to import a PDF, paste question text, or scan an image. New generated questions appear here. Manual questions are added directly to section B.</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="paper-designer-column paper-final-column" aria-labelledby="finalPaperHeading">
+                                <div class="paper-column-heading">
+                                    <div>
+                                        <h4 id="finalPaperHeading">B · Final Question Paper</h4>
+                                        <p>Selected questions appear here. Use the arrows to arrange them.</p>
+                                    </div>
+                                    <span class="count-pill"><span id="finalQuestionCount">{{ paper_questions|length }}</span> selected</span>
+                                </div>
+                                <div class="paper-question-list paper-final-list" id="finalQuestionPaper" data-source-list="final">
+                                    {% for question in paper_questions %}
+                                        {% include 'exams/partials/paper_question_card.html' with question=question location='paper' locked=has_attempts %}
+                                    {% endfor %}
+                                    <div class="paper-empty-state" id="finalPaperEmpty" {% if paper_questions %}hidden{% endif %}>
+                                        <i class="bi bi-box-arrow-in-down"></i>
+                                        <strong>Your final paper is empty</strong>
+                                        <span>Tick a generated question in section A, or add a question manually below.</span>
+                                    </div>
+                                </div>
+                                <div class="paper-total-marks">
+                                    <span>Selected questions</span>
+                                    <strong><span id="paperTotalMarks">{{ paper_questions|length }}</span> questions · <span id="paperMarksSum">{{ paper_total_marks }}</span> marks</strong>
+                                </div>
+                            </section>
+                        </div>
+
+                        {% if has_attempts %}
+                            <div class="notice notice-info">
+                                <span>Paper order is locked because students have already started attempts.</span>
+                            </div>
+                        {% endif %}
+                        <div class="form-actions paper-save-actions">
+                            <span class="form-note paper-save-status" id="paperSaveStatus" role="status" aria-live="polite">
+                                {% if has_attempts %}
+                                    <i class="bi bi-lock"></i> Paper editing is locked after student attempts begin.
+                                {% else %}
+                                    <i class="bi bi-check-circle"></i> Paper is saved. Make changes to enable Save Paper.
+                                {% endif %}
+                            </span>
+                            <button class="button button-primary" type="submit" id="savePaperButton" disabled>
+                                <i class="bi bi-save"></i> Save Paper
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="paper-empty-state paper-select-prompt">
+                        <i class="bi bi-journal-check"></i>
+                        <strong>Choose an exam to design its paper</strong>
+                        <span>Questions are kept separate for each exam and subject.</span>
+                    </div>
+                {% endif %}
+            </section>
+        </aside>
+
+        <section class="panel question-builder" aria-label="Manual question addition">
+            <details class="question-tool-disclosure manual-question-disclosure" {% if editing_question or form.errors %}open{% endif %}>
+                <summary><i class="bi bi-plus-circle"></i><span><strong>{% if editing_question %}Edit question{% else %}Add a question manually{% endif %}</strong><small>Write a question and set its answer or marks</small></span><i class="bi bi-chevron-down"></i></summary>
+            <form method="post" action="{% url 'manage_questions' %}{% if editing_question %}?edit={{ editing_question.pk }}{% endif %}"
+                  class="stacked-form" id="questionForm">
+                {% csrf_token %}
+                <input type="hidden" name="question_id" value="{{ editing_question.pk|default:'' }}">
+                <input type="hidden" name="action" value="save_question">
+                {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+                <div class="field-grid question-meta-grid">
+                    <div class="field">
+                        <label for="{{ form.exam.id_for_label }}">Exam <span class="required-mark">*</span></label>
+                        {{ form.exam }}
+                        {% for error in form.exam.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.q_type.id_for_label }}">Question type</label>
+                        {{ form.q_type }}
+                        {% for error in form.q_type.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.marks.id_for_label }}">Marks <span class="required-mark">*</span></label>
+                        {{ form.marks }}
+                        {% for error in form.marks.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="field question-text-field">
+                    <label for="{{ form.text.id_for_label }}">Question <span class="required-mark">*</span></label>
+                    {{ form.text }}
+                    {% for error in form.text.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                </div>
+
+                <div class="options-section" id="optionsSection">
+                    <div class="options-heading">
+                        <div><h4>Answer options</h4><p>Enter four options and mark the correct answer.</p></div>
+                        <span class="options-tag"><i class="bi bi-ui-radios"></i> Multiple choice</span>
+                    </div>
+                    <div class="options-grid">
+                        {% for field, letter in option_fields %}
+                            <div class="field option-field">
+                                <label for="{{ field.id_for_label }}"><span class="option-letter">{{ letter }}</span> Option {{ letter }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="field correct-answer-field">
+                        <label for="{{ form.correct_option.id_for_label }}">Correct answer</label>
+                        {{ form.correct_option }}
+                        {% for error in form.correct_option.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    {% if editing_question %}
+                        <a class="button button-secondary" href="{% url 'manage_questions' %}?exam={{ editing_question.exam_id }}">Cancel edit</a>
+                    {% else %}
+                        <span class="form-note"><i class="bi bi-info-circle"></i> Descriptive questions don't need answer options.</span>
+                    {% endif %}
+                    <button class="button button-primary" type="submit" {% if not selected_exam %}disabled{% endif %}>
+                        <i class="bi bi-check2-circle"></i> {% if editing_question %}Save changes{% else %}Add question{% endif %}
+                    </button>
+                </div>
+            </form>
+            </details>
+        </section>
+    </div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+    <script>window.eduVerseQuestionType = "{{ form.q_type.value|default:'mcq'|escapejs }}";</script>
+    <script>
+        (() => {
+            const sourceType = document.getElementById('generationSourceType');
+            const textSource = document.getElementById('generationTextSource');
+            const fileSource = document.getElementById('generationFileSource');
+            const fileInput = document.getElementById('generationSourceFile');
+            const fileLabel = document.getElementById('generationFileLabel');
+            if (!sourceType || !textSource || !fileSource || !fileInput || !fileLabel) return;
+
+            const updateSourceFields = () => {
+                const isText = sourceType.value === 'text';
+                textSource.hidden = !isText;
+                fileSource.hidden = isText;
+                if (sourceType.value === 'image') {
+                    fileInput.accept = 'image/*';
+                    fileLabel.textContent = 'Choose an image file';
+                } else {
+                    fileInput.accept = '.pdf,application/pdf';
+                    fileLabel.textContent = 'Choose a PDF file';
+                }
+            };
+            sourceType.addEventListener('change', updateSourceFields);
+            updateSourceFields();
+        })();
+    </script>
+    <script>
+        (() => {
+            const sourcePool = document.getElementById('generatedQuestionPool');
+            const finalPaper = document.getElementById('finalQuestionPaper');
+            const selectAll = document.getElementById('selectAllSourceQuestions');
+            if (!sourcePool || !finalPaper) return;
+
+            const numberQuestions = (container) => {
+                container.querySelectorAll('.paper-question-card').forEach((card, index) => {
+                    let badge = card.firstElementChild;
+                    if (!badge || !badge.classList.contains('paper-question-number')) {
+                        badge = document.createElement('span');
+                        badge.className = 'paper-question-number';
+                        card.prepend(badge);
+                    }
+                    const number = `Q${index + 1}.`;
+                    if (badge.textContent !== number) badge.textContent = number;
+                });
+            };
+
+            numberQuestions(sourcePool);
+            numberQuestions(finalPaper);
+            const questionObserver = new MutationObserver(() => {
+                numberQuestions(sourcePool);
+                numberQuestions(finalPaper);
+            });
+            questionObserver.observe(sourcePool, { childList: true, subtree: true });
+            questionObserver.observe(finalPaper, { childList: true });
+
+            if (!selectAll) return;
+            const selectedBySelectAll = new Set();
+            selectAll.addEventListener('change', () => {
+                if (selectAll.checked) {
+                    sourcePool.querySelectorAll('.paper-question-card').forEach((card) => {
+                        const checkbox = card.querySelector('[data-paper-select]');
+                        if (!checkbox || checkbox.disabled || checkbox.checked) return;
+                        selectedBySelectAll.add(card);
+                        checkbox.checked = true;
+                        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                    return;
+                }
+
+                selectedBySelectAll.forEach((card) => {
+                    const checkbox = card.querySelector('[data-paper-select]');
+                    if (!checkbox || !checkbox.checked || !finalPaper.contains(card)) return;
+                    checkbox.checked = false;
+                    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+                });
+                selectedBySelectAll.clear();
+            });
+        })();
+    </script>
+{% endblock %}

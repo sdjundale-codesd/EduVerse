@@ -1,0 +1,381 @@
+{% extends 'accounts/base_dashboard.html' %}
+
+{% block title %}Account Preferences | EduVerse{% endblock %}
+{% block body_class %}profile-settings-page{% endblock %}
+
+{% block content %}
+    <section class="profile-overview-card" aria-labelledby="profileOverviewTitle">
+        <div class="profile-overview-identity">
+            <span class="profile-overview-avatar" aria-hidden="true">
+                {{ request.user.first_name|first|default:request.user.username|first|upper }}
+            </span>
+            <div class="profile-overview-copy">
+                <span class="app-eyebrow"><i class="bi bi-person-badge"></i> MY PROFILE</span>
+                <h1 id="profileOverviewTitle">{{ request.user.get_full_name|default:request.user.username }}</h1>
+                <p>{{ request.user.get_role_display }} account <span aria-hidden="true">·</span> {{ request.user.email|default:"Add an email address" }}</p>
+            </div>
+        </div>
+        <div class="profile-completion">
+            <div class="profile-completion-label">
+                <span>Profile completion</span>
+                <strong>{{ profile_completion }}%</strong>
+            </div>
+            <div class="profile-completion-track" role="progressbar"
+                 aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100"
+                 aria-valuenow="{{ profile_completion }}">
+                <span style="width: {{ profile_completion }}%"></span>
+            </div>
+            <small>{% if request.user.role == 'student' %}Add your class details to personalize your student profile.{% else %}Add the classes and subjects you teach to complete your teacher profile.{% endif %}</small>
+        </div>
+    </section>
+
+    <div class="row g-4 settings-hub" data-settings-hub data-active-section="{{ active_section }}">
+        <div class="col-12 col-md-4 col-lg-3">
+            <nav class="list-group settings-app-menu settings-hub-nav" role="tablist"
+                 aria-orientation="vertical" aria-label="Profile settings">
+                <span class="settings-menu-label">YOUR ACCOUNT</span>
+                <button class="list-group-item list-group-item-action settings-menu-item settings-hub-tab"
+                        type="button" id="personalTab" role="tab"
+                        aria-controls="personalPanel"
+                        aria-selected="{% if active_section == 'personal' %}true{% else %}false{% endif %}"
+                        data-settings-tab="personal">
+                    <i class="bi bi-person-vcard"></i>
+                    <span>Personal Information</span>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <button class="list-group-item list-group-item-action settings-menu-item settings-hub-tab"
+                        type="button" id="academicTab" role="tab"
+                        aria-controls="academicPanel"
+                        aria-selected="{% if active_section == 'academic' %}true{% else %}false{% endif %}"
+                        data-settings-tab="academic">
+                    <i class="bi bi-mortarboard"></i>
+                    <span>Academic Information</span>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <button class="list-group-item list-group-item-action settings-menu-item settings-hub-tab"
+                        type="button" id="appearanceTab" role="tab"
+                        aria-controls="appearancePanel"
+                        aria-selected="{% if active_section == 'appearance' %}true{% else %}false{% endif %}"
+                        data-settings-tab="appearance">
+                    <i class="bi bi-palette"></i>
+                    <span>Appearance</span>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <button class="list-group-item list-group-item-action settings-menu-item settings-hub-tab"
+                        type="button" id="securityTab" role="tab"
+                        aria-controls="securityPanel"
+                        aria-selected="{% if active_section == 'security' %}true{% else %}false{% endif %}"
+                        data-settings-tab="security">
+                    <i class="bi bi-shield-lock"></i>
+                    <span>Password &amp; Security</span>
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+
+                <div class="settings-menu-account">
+                    <span class="dashboard-avatar">{{ request.user.username|first|upper }}</span>
+                    <span>
+                        <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                        <small>{{ request.user.get_role_display }} account</small>
+                    </span>
+                </div>
+            </nav>
+        </div>
+
+        <div class="col-12 col-md-8 col-lg-9">
+            <section class="card settings-app-panel settings-hub-card">
+                <div class="card-body">
+                    <section class="settings-hub-panel" id="personalPanel" role="tabpanel"
+                             aria-labelledby="personalTab"
+                             {% if active_section != 'personal' %}hidden{% endif %}>
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon"><i class="bi bi-person-vcard"></i></span>
+                            <div>
+                                <h2>Personal Information</h2>
+                                <p>Update the details associated with your account.</p>
+                            </div>
+                        </div>
+
+                        <form method="post" class="settings-form profile-edit-form" data-profile-edit-form novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_profile">
+                            <input type="hidden" name="section" value="personal">
+
+                            <div class="row g-3">
+                                {% for field in profile_form %}
+                                    <div class="col-12 col-md-6">
+                                        <div class="settings-field{% if field.errors %} has-error{% endif %}">
+                                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                            {{ field }}
+                                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                            {% for error in field.errors %}
+                                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if profile_form.non_field_errors %}
+                                <div class="alert alert-danger mt-3" role="alert">
+                                    {% for error in profile_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="settings-form-footer mt-3">
+                                <span><i class="bi bi-shield-check"></i> Your information is used to manage your EduVerse account.</span>
+                                <div class="profile-edit-actions">
+                                    <button class="btn settings-secondary-button" type="button" data-profile-edit>
+                                        <i class="bi bi-pencil"></i> Edit Profile
+                                    </button>
+                                    <button class="btn btn-primary settings-primary-button" type="submit" data-profile-save hidden>
+                                    Save Changes <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                    <button class="btn settings-secondary-button" type="button" data-profile-cancel hidden>
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="settings-hub-panel" id="academicPanel" role="tabpanel"
+                             aria-labelledby="academicTab"
+                             {% if active_section != 'academic' %}hidden{% endif %}>
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon"><i class="bi bi-mortarboard"></i></span>
+                            <div>
+                                <h2>Academic Information</h2>
+                                <p>{% if request.user.role == 'student' %}Add your class and college details.{% else %}Add all classes and subjects you teach.{% endif %}</p>
+                            </div>
+                        </div>
+
+                        <form method="post" class="settings-form profile-edit-form" data-profile-edit-form novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_academic">
+                            <input type="hidden" name="section" value="academic">
+
+                            <div class="row g-3">
+                                {% for field in academic_form %}
+                                    <div class="col-12 col-md-6">
+                                        <div class="settings-field{% if field.errors %} has-error{% endif %}">
+                                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                            {{ field }}
+                                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                            {% for error in field.errors %}
+                                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if academic_form.non_field_errors %}
+                                <div class="alert alert-danger mt-3" role="alert">
+                                    {% for error in academic_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="settings-form-footer mt-3">
+                                <span><i class="bi bi-mortarboard"></i> This information helps complete your academic profile.</span>
+                                <div class="profile-edit-actions">
+                                    <button class="btn settings-secondary-button" type="button" data-profile-edit>
+                                        <i class="bi bi-pencil"></i> Edit Profile
+                                    </button>
+                                    <button class="btn btn-primary settings-primary-button" type="submit" data-profile-save hidden>
+                                        Save Changes <i class="bi bi-arrow-right"></i>
+                                    </button>
+                                    <button class="btn settings-secondary-button" type="button" data-profile-cancel hidden>
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="settings-hub-panel" id="securityPanel" role="tabpanel"
+                             aria-labelledby="securityTab"
+                             {% if active_section != 'security' %}hidden{% endif %}>
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon security-icon"><i class="bi bi-shield-lock"></i></span>
+                            <div>
+                                <h2>Password &amp; Security</h2>
+                                <p>Choose a strong password that you do not use elsewhere.</p>
+                            </div>
+                        </div>
+
+                        <form method="post" class="settings-form password-form" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="change_password">
+                            <input type="hidden" name="section" value="security">
+
+                            <div class="row g-3">
+                                {% for field in password_form %}
+                                    <div class="col-12">
+                                        <div class="settings-field{% if field.errors %} has-error{% endif %}">
+                                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                            {{ field }}
+                                            {% if field.help_text %}
+                                                <div class="form-text settings-help">{{ field.help_text|safe }}</div>
+                                            {% endif %}
+                                            {% for error in field.errors %}
+                                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if password_form.non_field_errors %}
+                                <div class="alert alert-danger mt-3" role="alert">
+                                    {% for error in password_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="settings-form-footer mt-3">
+                                <span><i class="bi bi-shield-check"></i> Changing your password keeps your current session active.</span>
+                                <button class="btn btn-primary settings-primary-button" type="submit">
+                                    Update Password <i class="bi bi-arrow-right"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="settings-hub-panel" id="appearancePanel" role="tabpanel"
+                             aria-labelledby="appearanceTab"
+                             {% if active_section != 'appearance' %}hidden{% endif %}>
+                        <div class="settings-panel-heading">
+                            <span class="settings-panel-icon"><i class="bi bi-palette"></i></span>
+                            <div>
+                                <h2>Appearance</h2>
+                                <p>Choose your theme and reading size across EduVerse.</p>
+                            </div>
+                        </div>
+                        <div class="appearance-settings-grid">
+                            <div class="appearance-setting-row">
+                                <span class="appearance-setting-icon"><i class="bi bi-moon-stars"></i></span>
+                                <span class="appearance-setting-copy">
+                                    <strong>Theme</strong>
+                                    <small>Your choice is saved on this device and used on all dashboard pages.</small>
+                                </span>
+                                <div class="preference-segment" role="group" aria-label="Theme">
+                                    <button type="button" data-theme-switch="light" aria-pressed="true">Light</button>
+                                    <button class="dashboard-icon-button theme-toggle appearance-theme-toggle"
+                                            type="button" data-theme-switch="dark" aria-label="Dark theme"
+                                            title="Dark theme" aria-pressed="false">Dark</button>
+                                </div>
+                            </div>
+                            <div class="appearance-setting-row">
+                                <span class="appearance-setting-icon"><i class="bi bi-type"></i></span>
+                                <span class="appearance-setting-copy">
+                                    <strong>Text size</strong>
+                                    <small>Adjust the reading size across your dashboard and exam tools.</small>
+                                </span>
+                                <div class="preference-segment" role="group" aria-label="Text size">
+                                    <button type="button" data-text-size="normal" aria-pressed="true">Normal</button>
+                                    <button type="button" data-text-size="large" aria-pressed="false">Large</button>
+                                    <button type="button" data-text-size="larger" aria-pressed="false">Larger</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const settingsHub = document.querySelector("[data-settings-hub]");
+            if (!settingsHub) {
+                return;
+            }
+
+            const tabs = Array.from(settingsHub.querySelectorAll("[data-settings-tab]"));
+            const panels = {
+                personal: settingsHub.querySelector("#personalPanel"),
+                academic: settingsHub.querySelector("#academicPanel"),
+                security: settingsHub.querySelector("#securityPanel"),
+                appearance: settingsHub.querySelector("#appearancePanel"),
+            };
+
+            function activateSection(section, updateAddress) {
+                const activeSection = panels[section] ? section : "personal";
+
+                tabs.forEach(function (tab) {
+                    const isActive = tab.dataset.settingsTab === activeSection;
+                    tab.classList.toggle("active", isActive);
+                    tab.setAttribute("aria-selected", String(isActive));
+                    tab.tabIndex = isActive ? 0 : -1;
+                });
+
+                Object.keys(panels).forEach(function (panelName) {
+                    panels[panelName].hidden = panelName !== activeSection;
+                });
+
+                if (updateAddress) {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set("section", activeSection);
+                    window.history.replaceState({}, "", url);
+                }
+            }
+
+            tabs.forEach(function (tab, index) {
+                tab.addEventListener("click", function () {
+                    activateSection(tab.dataset.settingsTab, true);
+                });
+
+                tab.addEventListener("keydown", function (event) {
+                    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+                        return;
+                    }
+                    event.preventDefault();
+                    const offset = event.key === "ArrowDown" ? 1 : -1;
+                    const nextTab = tabs[(index + offset + tabs.length) % tabs.length];
+                    nextTab.focus();
+                    activateSection(nextTab.dataset.settingsTab, true);
+                });
+            });
+
+            activateSection(settingsHub.dataset.activeSection, false);
+
+            settingsHub.querySelectorAll("[data-profile-edit-form]").forEach(function (profileForm) {
+                const profileFields = Array.from(
+                    profileForm.querySelectorAll("input:not([type='hidden']), select, textarea")
+                );
+                const editButton = profileForm.querySelector("[data-profile-edit]");
+                const saveButton = profileForm.querySelector("[data-profile-save]");
+                const cancelButton = profileForm.querySelector("[data-profile-cancel]");
+                let savedValues = [];
+
+                function setEditing(isEditing) {
+                    profileFields.forEach(function (field) {
+                        field.readOnly = !isEditing;
+                    });
+                    editButton.hidden = isEditing;
+                    saveButton.hidden = !isEditing;
+                    cancelButton.hidden = !isEditing;
+                }
+
+                setEditing(false);
+
+                editButton.addEventListener("click", function () {
+                    savedValues = profileFields.map(function (field) {
+                        return field.value;
+                    });
+                    setEditing(true);
+                    profileFields[0]?.focus();
+                });
+
+                cancelButton.addEventListener("click", function () {
+                    profileFields.forEach(function (field, index) {
+                        field.value = savedValues[index];
+                    });
+                    setEditing(false);
+                    editButton.focus();
+                });
+            });
+        });
+    </script>
+{% endblock %}

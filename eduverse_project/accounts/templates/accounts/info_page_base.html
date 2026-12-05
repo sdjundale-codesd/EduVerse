@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <title>{% block title %}EduVerse{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'accounts/css/site_theme.css' %}?v=17">
+    <link rel="stylesheet" href="{% static 'accounts/css/info_pages.css' %}?v=3">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="info-page {% block body_class %}{% endblock %}">
+    <header class="info-navbar">
+        {% if request.resolver_match.url_name == 'home' %}
+            <nav class="container info-nav nav-inner" aria-label="Main navigation">
+                <div class="home-navbar-leading">
+                    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation"
+                            aria-expanded="false" aria-controls="homeMenuDrawer">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                    <a class="info-brand logo" href="{% url 'home' %}">
+                        <span class="info-brand-icon logo-icon"><i class="bi bi-mortarboard-fill"></i></span>
+                        <span>Edu<span>Verse</span></span>
+                    </a>
+                </div>
+                <div class="info-nav-links nav-links" id="navLinks">
+                    <a href="#exams">Exams</a>
+                    <a href="#roles">For teachers &amp; students</a>
+                    <a href="{% url 'faq' %}">FAQ</a>
+                    <a href="{% url 'about' %}">About</a>
+                    <a href="{% url 'contact' %}">Contact</a>
+                </div>
+                <div class="nav-actions">
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'teacher' %}
+                            <a class="home-icon-button" href="{% url 'teacher_dashboard' %}" aria-label="Teacher dashboard" title="Teacher dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i></a>
+                        {% else %}
+                            <a class="home-icon-button" href="{% url 'student_dashboard' %}" aria-label="Student dashboard" title="Student dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i></a>
+                        {% endif %}
+                        <a class="home-icon-button home-profile-link" href="{% url 'profile_settings' %}" aria-label="Open profile" title="Profile settings">
+                            <span class="home-profile-avatar">{{ user.username|first|upper }}</span>
+                        </a>
+                    {% else %}
+                        <a class="home-icon-button home-profile-link" href="{% url 'login' %}?next={% url 'profile_settings' %}"
+                           aria-label="Log in to open your profile" title="Profile">
+                            <span class="home-profile-avatar"><i class="bi bi-person-fill" aria-hidden="true"></i></span>
+                        </a>
+                        <a class="home-icon-button" id="loginBtn" href="{% url 'login' %}">Log in</a>
+                        <a class="btn btn-primary btn-sm" id="signupBtn" href="{% url 'register' %}">Sign up</a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% else %}
+            <nav class="container info-nav" aria-label="Main navigation">
+                <a class="info-brand" href="{% url 'home' %}">
+                    <span class="info-brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+                    <span>Edu<span>Verse</span></span>
+                </a>
+                <div class="info-nav-links"><a href="{% url 'about' %}">About</a><a href="{% url 'faq' %}">FAQ</a><a href="{% url 'contact' %}">Contact</a></div>
+                <a class="info-back-link" href="{% url 'home' %}"><i class="bi bi-arrow-left"></i><span>Back to Home</span></a>
+            </nav>
+        {% endif %}
+    </header>
+
+    {% if request.resolver_match.url_name == 'home' %}
+        <button class="home-menu-scrim" id="homeMenuScrim" type="button" aria-label="Close navigation" hidden></button>
+        <aside class="home-menu-drawer" id="homeMenuDrawer" aria-label="Home navigation" aria-hidden="true" hidden>
+            <div class="home-menu-drawer-heading"><span>EduVerse menu</span><button class="home-menu-close" id="homeMenuClose" type="button" aria-label="Close navigation"><i class="bi bi-x-lg"></i></button></div>
+            <nav class="home-menu-drawer-links">
+                <a href="#exams"><i class="bi bi-journal-check"></i> Online exams</a>
+                <a href="#roles"><i class="bi bi-people"></i> For teachers &amp; students</a>
+                {% if user.is_authenticated %}
+                    {% if user.role == 'teacher' %}
+                        <a href="{% url 'teacher_dashboard' %}"><i class="bi bi-speedometer2"></i> Teacher dashboard</a>
+                        <a href="{% url 'exam_list' %}"><i class="bi bi-journals"></i> Exams</a>
+                    {% else %}
+                        <a href="{% url 'student_dashboard' %}"><i class="bi bi-speedometer2"></i> Student dashboard</a>
+                    {% endif %}
+                    <a href="{% url 'profile_settings' %}"><i class="bi bi-person"></i> Profile settings</a>
+                {% else %}
+                    <a href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Log in</a>
+                    <a href="{% url 'register' %}"><i class="bi bi-person-plus"></i> Create account</a>
+                {% endif %}
+                <span class="home-menu-divider"></span>
+                <a href="{% url 'faq' %}"><i class="bi bi-question-circle"></i> FAQ</a>
+                <a href="{% url 'about' %}"><i class="bi bi-info-circle"></i> About</a>
+                <a href="{% url 'contact' %}"><i class="bi bi-envelope"></i> Contact</a>
+            </nav>
+        </aside>
+    {% endif %}
+
+    <main>
+        {% if messages %}
+            <div class="container info-messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="info-footer">
+        <div class="container info-footer-inner">
+            <a class="info-brand" href="{% url 'home' %}">
+                <span class="info-brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+                <span>Edu<span>Verse</span></span>
+            </a>
+            <p>Helping teachers prepare exams and students practise with confidence.</p>
+            <nav class="info-footer-links" aria-label="Legal and help links">
+                <a href="{% url 'about' %}">About</a>
+                <a href="{% url 'contact' %}">Contact</a>
+                <a href="{% url 'faq' %}">FAQ</a>
+                <a href="{% url 'privacy_policy' %}">Privacy</a>
+                <a href="{% url 'terms_of_service' %}">Terms</a>
+            </nav>
+            <small>&copy; {% now "Y" %} EduVerse. All rights reserved.</small>
+        </div>
+    </footer>
+    <script src="{% static 'accounts/javascript/theme.js' %}?v=1" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% if request.resolver_match.url_name == 'home' %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const toggle = document.getElementById("menuToggle");
+            const drawer = document.getElementById("homeMenuDrawer");
+            const scrim = document.getElementById("homeMenuScrim");
+            const closeButton = document.getElementById("homeMenuClose");
+            if (!toggle || !drawer || !scrim || !closeButton) return;
+            function setMenuOpen(isOpen) {
+                drawer.hidden = !isOpen;
+                scrim.hidden = !isOpen;
+                drawer.setAttribute("aria-hidden", String(!isOpen));
+                toggle.setAttribute("aria-expanded", String(isOpen));
+                toggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+                document.body.classList.toggle("home-menu-open", isOpen);
+                if (isOpen) closeButton.focus(); else toggle.focus();
+            }
+            toggle.addEventListener("click", function () { setMenuOpen(true); });
+            closeButton.addEventListener("click", function () { setMenuOpen(false); });
+            scrim.addEventListener("click", function () { setMenuOpen(false); });
+            drawer.querySelectorAll("a").forEach(function (link) { link.addEventListener("click", function () { setMenuOpen(false); }); });
+            document.addEventListener("keydown", function (event) { if (event.key === "Escape" && !drawer.hidden) setMenuOpen(false); });
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,160 @@
+﻿{% extends 'accounts/base_dashboard.html' %}
+{% block title %}Student Dashboard | EduVerse{% endblock %}
+{% block body_class %}student-dashboard-page{% endblock %}
+{% block content %}
+<div class="student-workspace"><div class="student-main" id="overview"><div class="student-content">
+<section class="student-hero" aria-label="Examination dashboard">
+    <div class="hero-copy">
+        <span class="hero-eyebrow"><i class="bi bi-stars"></i> Welcome back, {{ request.user.first_name|default:request.user.username }}!</span>
+        <h2>Ready for your next exam?</h2>
+        <p>Find a published assessment, attempt it online, and review your results here.</p>
+        <div class="hero-actions">
+            <a class="student-button student-button-primary" href="#available-exams">Browse available exams <i class="bi bi-arrow-up-right"></i></a>
+            <a class="hero-text-link" href="#results">View results <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="hero-trust"><i class="bi bi-shield-check"></i> Your exam attempts are linked to your account</div>
+    </div>
+    <aside class="hero-journey-card" aria-label="Your exam journey">
+        <div class="hero-journey-heading">
+            <span class="hero-journey-icon"><i class="bi bi-signpost-split" aria-hidden="true"></i></span>
+            <span>
+                <small>YOUR NEXT STEPS</small>
+                <strong>Make each attempt count</strong>
+            </span>
+        </div>
+        <ol class="hero-journey-list">
+            <li>
+                <span class="hero-journey-step">01</span>
+                <span class="hero-journey-copy"><strong>Choose an exam</strong><small>Find an assessment that fits</small></span>
+                <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+            </li>
+            <li>
+                <span class="hero-journey-step">02</span>
+                <span class="hero-journey-copy"><strong>Give it your best</strong><small>Work through each question</small></span>
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </li>
+            <li>
+                <span class="hero-journey-step">03</span>
+                <span class="hero-journey-copy"><strong>Review your progress</strong><small>See your score and results</small></span>
+                <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+            </li>
+        </ol>
+    </aside>
+</section>
+<section class="student-stats" aria-label="Exam statistics"><article class="student-stat-card"><span class="student-stat-icon icon-blue"><i class="bi bi-journal-check"></i></span><span class="student-stat-label">AVAILABLE EXAMS</span><strong>{{ total_exams }}</strong><small>Published assessments</small></article><article class="student-stat-card"><span class="student-stat-icon icon-cyan"><i class="bi bi-check2-square"></i></span><span class="student-stat-label">COMPLETED EXAMS</span><strong>{{ completed_exams }}</strong><small>Submitted attempts</small></article><article class="student-stat-card"><span class="student-stat-icon icon-green"><i class="bi bi-graph-up-arrow"></i></span><span class="student-stat-label">AVERAGE SCORE</span><strong>{{ average_score }}<small class="stat-percent">%</small></strong><small>Across graded exams</small></article></section><section class="student-section" id="available-exams">
+                    <div class="section-heading">
+                        <div><span class="section-kicker">TAKE THE NEXT STEP</span><h2>Available exams</h2><p>Choose an assessment and get ready to test what you know.</p></div>
+                        <label class="global-search dashboard-content-search"><i class="bi bi-search"></i><input type="search" id="dashboardSearch" placeholder="Search exams or subjects..." aria-label="Search exams"><kbd>/</kbd></label>
+                        <span class="section-count"><i class="bi bi-lightning-charge"></i> {{ total_exams }} available</span>
+                    </div>
+                    {% if exams %}
+                        <div class="exam-card-grid" id="examCards">
+                            {% for exam in exams %}
+                                <article class="available-exam-card searchable-card" data-search="{{ exam.title|lower }} {{ exam.subject|lower }} {{ exam.get_exam_type_display|lower }}">
+                                    <div class="exam-card-top">
+                                        <span class="exam-subject"><i class="bi bi-book"></i> {{ exam.subject }}</span>
+                                        <button class="bookmark-button" type="button" aria-label="Save {{ exam.title }}" aria-pressed="false">
+                                            <i class="bi bi-bookmark"></i>
+                                        </button>
+                                    </div>
+                                    <h3>{{ exam.title }}</h3>
+                                    <p class="exam-format">{{ exam.get_exam_type_display }}</p>
+                                    {% if exam.target_class %}<p class="exam-format">For {{ exam.target_class }}</p>{% endif %}
+                                    <div class="exam-meta">
+                                        <span><i class="bi bi-clock"></i> {{ exam.duration_minutes }} mins</span>
+                                        <span><i class="bi bi-award"></i> {{ exam.total_marks }} marks</span>
+                                        <span><i class="bi bi-patch-question"></i> {{ exam.question_count }} question{{ exam.question_count|pluralize }}</span>
+                                    </div>
+                                    {% if exam.delivery_mode == 'live' and exam.scheduled_start %}
+                                        <small class="exam-unavailable-note">Timed exam &middot; Opens {{ exam.scheduled_start|date:"M j, Y" }} &middot; {{ exam.scheduled_start|date:"g:i A T" }}</small>
+                                    {% endif %}
+                                    {% if exam.is_attemptable %}
+                                        {% if exam.attempt and exam.attempt.is_submitted %}
+                                            <button class="student-button student-button-disabled exam-start-button" type="button" disabled>
+                                                Exam submitted <i class="bi bi-check-circle"></i>
+                                            </button>
+                                            {% if not exam.attempt.is_graded %}
+                                                <small class="exam-unavailable-note">Descriptive answers are awaiting teacher review.</small>
+                                            {% endif %}
+                                        {% elif exam.attempt %}
+                                            <a class="student-button student-button-primary exam-start-button"
+                                               href="{% url 'exam_hub' %}?exam={{ exam.pk }}">
+                                                Resume exam <i class="bi bi-arrow-clockwise"></i>
+                                            </a>
+                                        {% elif exam.is_scheduled %}
+                                            <button class="student-button student-button-disabled exam-start-button" type="button" disabled>
+                                                Opens at scheduled time <i class="bi bi-clock"></i>
+                                            </button>
+                                        {% else %}
+                                            <a class="student-button student-button-primary exam-start-button"
+                                               href="{% url 'exam_hub' %}?exam={{ exam.pk }}">
+                                                Start exam <i class="bi bi-arrow-right"></i>
+                                            </a>
+                                        {% endif %}
+                                    {% elif exam.question_count %}
+                                        <button class="student-button student-button-disabled" type="button" disabled>
+                                            Exam setup incomplete <i class="bi bi-info-circle"></i>
+                                        </button>
+                                        <small class="exam-unavailable-note">This published exam needs its questions or answer options checked by the teacher.</small>
+                                    {% else %}
+                                        <button class="student-button student-button-disabled" type="button" disabled>
+                                            Questions coming soon <i class="bi bi-hourglass-split"></i>
+                                        </button>
+                                    {% endif %}
+                                </article>
+                            {% endfor %}
+                        </div>
+                        <p class="search-empty" id="examSearchEmpty" hidden>No exams match your search.</p>
+                    {% else %}
+                        <div class="student-empty-state">
+                            <span class="student-empty-icon"><i class="bi bi-journal-plus"></i></span>
+                            <h3>No exams available yet</h3>
+                            <p>When your teachers publish exams, they will appear here.</p>
+                            <a class="student-button student-button-secondary" href="#results">Review your results <i class="bi bi-arrow-down"></i></a>
+                        </div>
+                    {% endif %}
+                </section>
+
+                <section class="student-section" id="results">
+                    <div class="section-heading">
+                        <div><span class="section-kicker">YOUR PROGRESS</span><h2>Recent exam results</h2><p>Review your submitted attempts and scores.</p></div>
+                        <span class="section-count"><i class="bi bi-check2-circle"></i> {{ completed_exams }} completed</span>
+                    </div>
+                    <div class="results-panel">
+                        {% if recent_attempts %}
+                            <div class="results-table-wrap">
+                                <table class="student-results-table">
+                                    <thead><tr><th>Exam</th><th>Attempt</th><th>Score</th><th>Progress</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        {% for attempt in recent_attempts %}
+                                            <tr>
+                                                <td data-label="Exam"><strong>{{ attempt.exam.title }}</strong><small>{{ attempt.exam.subject }}</small></td>
+                                                <td data-label="Attempt"><span class="attempt-id">Attempt #{{ attempt.pk }}</span></td>
+                                                <td data-label="Score">{{ attempt.score_display }}</td>
+                                                <td data-label="Progress">
+                                                    <div class="result-progress"><span data-progress="{{ attempt.score_percentage }}"></span></div>
+                                                </td>
+                                                <td data-label="Status">
+                                                    <span class="result-status status-{{ attempt.result_status }}">{{ attempt.result_label }}</span>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="results-note"><i class="bi bi-info-circle"></i> Attempt dates aren't recorded yet, so attempts are ordered by latest created record.</p>
+                        {% else %}
+                            <div class="student-empty-state compact-empty-state">
+                                <span class="student-empty-icon"><i class="bi bi-clipboard2-data"></i></span>
+                                <h3>Your results will show up here</h3>
+                                <p>Once you complete an exam, you'll find your score and progress in this section.</p>
+                                <a class="student-inline-link" href="#available-exams">View available exams <i class="bi bi-arrow-right"></i></a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="account-info-card" id="profile-info"><div class="account-info-heading"><span class="account-info-icon"><i class="bi bi-person-vcard"></i></span><span><strong>Student account</strong><small id="account-settings">Profile details and account preferences</small></span></div>                <div class="account-info-values"><span><small>Name</small><strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span><span><small>Email</small><strong>{{ request.user.email|default:"Not provided" }}</strong></span><span><small>Account settings</small><a class="student-inline-link" href="{% url 'profile_settings' %}">Manage your profile <i class="bi bi-arrow-up-right"></i></a></span></div></section>
+<section class="support-strip" id="help-center"><span class="support-icon"><i class="bi bi-chat-square-heart"></i></span><span><strong>Need help with an exam?</strong><small>Find answers about exam attempts, timers, and results.</small></span><a href="{% url 'faq' %}">Visit help center <i class="bi bi-arrow-up-right"></i></a></section>
+</div></div></div>
+{% endblock %}

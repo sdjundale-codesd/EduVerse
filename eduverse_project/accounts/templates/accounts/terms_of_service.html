@@ -1,0 +1,25 @@
+{% extends 'accounts/info_page_base.html' %}
+
+{% block title %}Terms of Service | EduVerse{% endblock %}
+
+{% block content %}
+<section class="info-hero compact-info-hero">
+    <div class="container info-hero-content">
+        <span class="info-eyebrow"><i class="bi bi-file-earmark-text"></i> USING EDUVERSE</span>
+        <h1>Terms of <span>Service</span></h1>
+        <p>Please read these terms before using EduVerse.</p>
+        <span class="info-updated">Last updated: October 30, 2026</span>
+    </div>
+</section>
+<article class="container info-panel legal-content">
+    <section class="legal-section"><h2>1. Agreement to these terms</h2><p>By accessing or using EduVerse, you agree to these Terms of Service. If you do not agree, do not use the platform.</p></section>
+    <section class="legal-section"><h2>2. Accounts and eligibility</h2><p>Keep your account information accurate, protect your login credentials, and promptly tell us if you believe your account has been accessed without authorization. You are responsible for activity carried out through your account.</p></section>
+    <section class="legal-section"><h2>3. Appropriate use and academic integrity</h2><p>Use EduVerse lawfully and respectfully. Do not disrupt the service, attempt unauthorized access, misrepresent your identity, or use prohibited assistance during assessments. Teachers and students are responsible for following applicable school and assessment rules.</p></section>
+    <section class="legal-section"><h2>4. Examination content and intellectual property</h2><p>EduVerse and its content are owned by or licensed to their respective creators. You may use the platform for personal exam practice or authorized educational use, but may not copy, redistribute, or commercially exploit materials without permission.</p></section>
+    <section class="legal-section"><h2>5. Exams and results</h2><p>Exam availability, scoring, and feedback depend on the features configured by teachers and the platform. Users should not treat platform content as a guarantee of academic, professional, or examination outcomes.</p></section>
+    <section class="legal-section"><h2>6. Availability and changes</h2><p>We may update, suspend, or change features to maintain or improve the service. We will make reasonable efforts to communicate material changes when appropriate.</p></section>
+    <section class="legal-section"><h2>7. Disclaimer and limitation</h2><p>EduVerse is provided on an “as available” basis to the extent permitted by law. Nothing in these terms excludes rights or remedies that cannot legally be excluded.</p></section>
+    <section class="legal-section"><h2>8. Changes to these terms</h2><p>We may revise these terms as the platform changes. Continued use after updated terms are published means you accept the revised terms, to the extent permitted by applicable law.</p></section>
+    <section class="legal-section"><h2>9. Contact</h2><p>Questions about these terms? <a href="{% url 'contact' %}">Contact the EduVerse team</a> or email <a href="mailto:support@eduverse.com">support@eduverse.com</a>.</p></section>
+</article>
+{% endblock %}

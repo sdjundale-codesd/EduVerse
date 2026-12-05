@@ -1,0 +1,66 @@
+<article class="paper-question-card" data-question-id="{{ question.pk }}"
+         data-question-source="{{ question.source_type }}" data-marks="{{ question.marks }}"
+         data-source-list="{{ question.source_type }}"
+         draggable="{% if locked %}false{% else %}true{% endif %}" tabindex="0">
+    <span class="paper-question-number">Q{{ forloop.counter }}.</span>
+    <div class="paper-question-card-top">
+        <span class="paper-question-drag" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+        <span class="paper-question-type">{{ question.get_q_type_display }} · {{ question.marks }} mark{{ question.marks|pluralize }}</span>
+        <span class="paper-question-source">{{ question.get_source_type_display }}</span>
+    </div>
+    <p class="paper-question-text">{{ question.text }}</p>
+    {% if question.q_type == 'mcq' %}
+        <ul class="paper-question-options">
+            {% for option in question.options.all %}
+                <li{% if option.is_correct %} class="is-correct"{% endif %}>
+                    <span>Option {{ forloop.counter }}</span>
+                    {{ option.text }}
+                    {% if option.is_correct %}<i class="bi bi-check-circle-fill" aria-label="Correct answer"></i>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <div class="paper-question-card-actions">
+        {% if location == 'pool' %}
+            <label class="paper-question-select">
+                <input type="checkbox" data-paper-select
+                       {% if locked %}disabled{% endif %}
+                       aria-label="Add question to final paper">
+                <span data-paper-select-label>Add to final paper</span>
+            </label>
+        {% else %}
+            {% if question.source_type != 'manual' %}
+                <label class="paper-question-select">
+                    <input type="checkbox" data-paper-select checked
+                           {% if locked %}disabled{% endif %}
+                           aria-label="Remove question from final paper">
+                    <span data-paper-select-label>In final paper</span>
+                </label>
+            {% else %}
+                <span class="paper-question-required">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i> Manual question · included
+                </span>
+            {% endif %}
+        {% endif %}
+        <button type="button" class="button button-secondary paper-question-action"
+                data-paper-action="up" aria-label="Move question up"
+                {% if location == 'pool' %}hidden{% endif %} {% if locked %}disabled{% endif %}>
+            <i class="bi bi-arrow-up"></i>
+        </button>
+        <button type="button" class="button button-secondary paper-question-action"
+                data-paper-action="down" aria-label="Move question down"
+                {% if location == 'pool' %}hidden{% endif %} {% if locked %}disabled{% endif %}>
+            <i class="bi bi-arrow-down"></i>
+        </button>
+        {% if not locked %}
+            <a class="button button-secondary paper-question-action"
+               href="{% url 'manage_questions' %}?edit={{ question.pk }}&amp;exam={{ question.exam_id }}">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <button type="submit" form="deleteQuestionForm-{{ question.pk }}"
+                    class="button button-secondary paper-question-action">
+                <i class="bi bi-trash3"></i> Delete
+            </button>
+        {% endif %}
+    </div>
+</article>

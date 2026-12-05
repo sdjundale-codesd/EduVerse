@@ -1,0 +1,50 @@
+{% extends 'accounts/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Online Exams | EduVerse{% endblock %}
+{% block body_class %}exam-hub-page{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'testing/css/exam_attempt.css' %}?v=7">
+{% endblock %}
+{% block page_heading %}
+    <h1>Online exam center</h1>
+    <p>Choose an exam. Questions load here without refreshing the page.</p>
+{% endblock %}
+
+{% block content %}
+    <div class="exam-hub"
+         id="examHub"
+         data-list-url="{% url 'student_exam_list_api' %}"
+         data-start-url-template="{% url 'start_exam_api' 0 %}"
+         data-save-url-template="{% url 'save_attempt_api' 0 %}"
+         data-submit-url-template="{% url 'submit_attempt_api' 0 %}"
+         data-result-url-template="{% url 'attempt_result_api' 0 %}"
+         data-selected-exam="{{ selected_exam_id }}">
+        <input type="hidden" id="examCsrfToken" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+        <aside class="exam-picker-panel" aria-label="Available online exams">
+            <div class="exam-picker-heading">
+                <span class="exam-attempt-kicker"><i class="bi bi-journals"></i> YOUR EXAMS</span>
+                <h2>Available exams</h2>
+                <p>Select any exam to start, resume, or review your latest result.</p>
+            </div>
+            <div class="exam-picker-list" id="examPickerList" aria-live="polite">
+                <p class="exam-hub-message">Loading exams...</p>
+            </div>
+        </aside>
+
+        <section class="exam-session-panel" id="examSessionPanel" aria-live="polite">
+            <div class="exam-session-empty" id="examSessionEmpty">
+                <span class="exam-empty-icon"><i class="bi bi-ui-checks-grid"></i></span>
+                <h2>Choose an exam to begin</h2>
+                <p>Your selected exam will load in this workspace. You can answer every question without leaving this page.</p>
+            </div>
+            <div class="exam-session-content" id="examSessionContent" hidden></div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+    {{ block.super }}
+    <script src="{% static 'testing/javascript/exam_attempt.js' %}?v=7" defer></script>
+{% endblock %}

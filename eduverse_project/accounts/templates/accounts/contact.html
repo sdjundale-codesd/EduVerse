@@ -1,0 +1,74 @@
+{% extends 'accounts/info_page_base.html' %}
+
+{% block title %}Contact Us | EduVerse{% endblock %}
+
+{% block content %}
+<section class="info-hero compact-info-hero">
+    <div class="container info-hero-content">
+        <span class="info-eyebrow"><i class="bi bi-chat-dots"></i> WE'RE HERE TO HELP</span>
+        <h1>Get in <span>touch.</span></h1>
+        <p>Have a question, suggestion, or need a hand? Send our team a message.</p>
+    </div>
+</section>
+
+<section class="container info-content contact-layout">
+    <div class="info-panel contact-form-panel">
+        <span class="info-eyebrow">SEND A MESSAGE</span>
+        <h2>We'd love to hear from you</h2>
+        <p class="panel-description">Fill out the form and we'll get back to you as soon as we can.</p>
+        <form method="post" action="{% url 'contact' %}" class="contact-form" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.name.id_for_label }}">Name</label>
+                    {{ form.name }}
+                    {% for error in form.name.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">Email</label>
+                    {{ form.email }}
+                    {% for error in form.email.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.subject.id_for_label }}">Subject</label>
+                    {{ form.subject }}
+                    {% for error in form.subject.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="{{ form.message.id_for_label }}">Message</label>
+                    {{ form.message }}
+                    {% for error in form.message.errors %}<div class="field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <button class="btn info-primary-button" type="submit">Send message <i class="bi bi-send"></i></button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <aside class="contact-aside">
+        <article class="info-panel contact-info-card">
+            <span class="info-icon"><i class="bi bi-envelope"></i></span>
+            <h3>Email us</h3>
+            <p>Questions about exams or your account?</p>
+            <a href="mailto:support@eduverse.com">support@eduverse.com</a>
+        </article>
+        <article class="info-panel contact-info-card">
+            <span class="info-icon icon-teal"><i class="bi bi-geo-alt"></i></span>
+            <h3>Our location</h3>
+            <p>EduVerse Learning Platform</p>
+            <span class="contact-detail">Online — supporting learners everywhere</span>
+        </article>
+        <article class="info-panel contact-social-card">
+            <h3>Stay connected</h3>
+            <p>Follow EduVerse announcements and product updates.</p>
+            <div class="social-links" aria-label="Social media">
+                <a href="mailto:support@eduverse.com" aria-label="Email EduVerse"><i class="bi bi-envelope"></i></a>
+                <a href="{% url 'faq' %}" aria-label="Visit frequently asked questions"><i class="bi bi-question-lg"></i></a>
+                <a href="{% url 'about' %}" aria-label="Learn about EduVerse"><i class="bi bi-mortarboard"></i></a>
+            </div>
+        </article>
+    </aside>
+</section>
+{% endblock %}

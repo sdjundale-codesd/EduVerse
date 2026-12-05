@@ -1,0 +1,33 @@
+{% extends 'accounts/info_page_base.html' %}
+
+{% block title %}Frequently Asked Questions | EduVerse{% endblock %}
+
+{% block content %}
+<section class="info-hero compact-info-hero">
+    <div class="container info-hero-content">
+        <span class="info-eyebrow"><i class="bi bi-question-circle"></i> HELP CENTER</span>
+        <h1>Frequently asked <span>questions.</span></h1>
+        <p>Quick answers about exams, test attempts, results, and your account.</p>
+    </div>
+</section>
+<section class="container info-content faq-content">
+    <div class="faq-group">
+        <div class="faq-group-heading"><span class="info-icon"><i class="bi bi-stars"></i></span><div><span class="info-eyebrow">GETTING STARTED</span><h2>General</h2></div></div>
+        <details class="faq-item"><summary>What is EduVerse?</summary><p>EduVerse is an online examination platform where teachers create and manage assessments and students attempt exams and review results.</p></details>
+        <details class="faq-item"><summary>Is EduVerse free to use?</summary><p>Available features depend on how the platform is configured by your school or organization. Contact your administrator if you have questions about access.</p></details>
+        <details class="faq-item"><summary>Where can I learn more about the platform?</summary><p>Visit our <a href="{% url 'about' %}">About page</a> to learn how EduVerse supports exam creation and practice.</p></details>
+    </div>
+    <div class="faq-group">
+        <div class="faq-group-heading"><span class="info-icon icon-teal"><i class="bi bi-journal-check"></i></span><div><span class="info-eyebrow">ASSESSMENTS</span><h2>Exams</h2></div></div>
+        <details class="faq-item"><summary>How do I find available exams?</summary><p>Sign in with your student account and open Available Exams on your dashboard. Exams appear when a teacher makes them available to you.</p></details>
+        <details class="faq-item"><summary>Where can I see my exam scores?</summary><p>Your submitted attempts and available scores appear in the Recent Exam Results section of your student dashboard.</p></details>
+        <details class="faq-item"><summary>What should I do if an exam or score looks wrong?</summary><p>Contact your teacher first with the exam title and details. If you still need help, <a href="{% url 'contact' %}">message EduVerse support</a>.</p></details>
+    </div>
+    <div class="faq-group">
+        <div class="faq-group-heading"><span class="info-icon icon-purple"><i class="bi bi-person-gear"></i></span><div><span class="info-eyebrow">YOUR PROFILE</span><h2>Accounts</h2></div></div>
+        <details class="faq-item"><summary>How do I create an account?</summary><p>Choose Get Started on the home page and complete the registration form. Select the account role that applies to you.</p></details>
+        <details class="faq-item"><summary>I cannot sign in. What can I do?</summary><p>Check that your email or username and password are correct. If the issue continues, ask your school administrator or <a href="{% url 'contact' %}">contact support</a>.</p></details>
+        <details class="faq-item"><summary>How is my account information handled?</summary><p>Read our <a href="{% url 'privacy_policy' %}">Privacy Policy</a> for information about account and examination data.</p></details>
+    </div>
+</section>
+{% endblock %}

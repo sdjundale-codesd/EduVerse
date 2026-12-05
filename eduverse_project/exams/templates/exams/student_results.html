@@ -1,0 +1,174 @@
+{% extends 'exams/base.html' %}
+{% load static %}
+
+{% block title %}Student Results{% endblock %}
+{% block extra_head %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'exams/css/student_results.css' %}?v=5">
+{% endblock %}
+
+{% block content %}
+    <section class="page-intro">
+        <div>
+            <span class="eyebrow"><i class="bi bi-graph-up-arrow"></i> PERFORMANCE OVERVIEW</span>
+            <h2>Student results</h2>
+            <p>Review every student attempt, time taken, selected answers, and marks.</p>
+        </div>
+        <span class="count-pill"><i class="bi bi-shield-check"></i> Your exams only</span>
+    </section>
+
+    <section class="stat-grid results-summary-grid" aria-label="Submission summary">
+        <article class="stat-card">
+            <span class="stat-icon stat-violet"><i class="bi bi-speedometer2"></i></span>
+            <span class="stat-label">ATTEMPTS</span>
+            <strong>{{ total_attempts }}</strong>
+            <small>{{ total_submissions }} submitted</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-green"><i class="bi bi-check2-circle"></i></span>
+            <span class="stat-label">PASSED</span>
+            <strong>{{ passed_count }}</strong>
+            <small>At or above the pass mark</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-rose"><i class="bi bi-exclamation-circle"></i></span>
+            <span class="stat-label">FAILED</span>
+            <strong>{{ failed_count }}</strong>
+            <small>Below the pass mark</small>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon stat-rose"><i class="bi bi-hourglass-split"></i></span>
+            <span class="stat-label">AWAITING REVIEW</span>
+            <strong>{{ pending_count }}</strong>
+            <small>Submitted descriptive answers awaiting review</small>
+        </article>
+    </section>
+
+    <section class="panel results-panel">
+        <div class="panel-heading results-heading">
+            <div class="heading-icon"><i class="bi bi-table"></i></div>
+            <div><h3>Exam attempts</h3><p>Open an attempt to inspect each answer and its marks.</p></div>
+        </div>
+
+        <div class="filter-bar">
+            <label class="search-control">
+                <i class="bi bi-search"></i>
+                <input type="search" id="resultsSearch" placeholder="Search student or exam..." aria-label="Search submissions">
+            </label>
+            <label class="filter-control">
+                <span>Exam</span>
+                <select id="examFilter" aria-label="Filter by exam">
+                    <option value="">All exams</option>
+                    {% for exam in exams %}<option value="{{ exam.title|lower }}" {% if selected_exam_id == exam.pk|stringformat:'s' %}selected{% endif %}>{{ exam.title }}</option>{% endfor %}
+                </select>
+            </label>
+            <label class="filter-control">
+                <span>Status</span>
+                <select id="statusFilter" aria-label="Filter by status">
+                    <option value="" {% if not selected_status %}selected{% endif %}>All statuses</option>
+                    <option value="passed" {% if selected_status == 'passed' %}selected{% endif %}>Passed</option>
+                    <option value="failed" {% if selected_status == 'failed' %}selected{% endif %}>Failed</option>
+                    <option value="awaiting review" {% if selected_status == 'awaiting review' %}selected{% endif %}>Awaiting review</option>
+                    <option value="in progress" {% if selected_status == 'in progress' %}selected{% endif %}>In progress</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table results-table">
+                <thead><tr><th>Student</th><th>Exam / attempt</th><th>Score</th><th>Status</th><th>Started / submitted</th><th>Answers</th></tr></thead>
+                <tbody id="resultRows">
+                    {% for attempt in attempts %}
+                        <tr data-search="{{ attempt.student.username|lower }} {{ attempt.exam.title|lower }} {{ attempt.attempt_number }}"
+                            data-exam="{{ attempt.exam.title|lower }}" data-status="{{ attempt.result_status|lower }}">
+                            <td data-label="Student">
+                                <strong>{{ attempt.student.get_full_name|default:attempt.student.username }}</strong>
+                                <small>{{ attempt.student.email|default:"No email" }}</small>
+                            </td>
+                            <td data-label="Exam">
+                                <strong>{{ attempt.exam.title }}</strong>
+                                <small>Attempt #{{ attempt.attempt_number }}</small>
+                                <small>Time taken: {{ attempt.duration_display }}</small>
+                                {% if attempt.tab_switches %}
+                                    <small class="text-warning-emphasis">Tab switches: {{ attempt.tab_switches }}</small>
+                                {% endif %}
+                            </td>
+                            <td data-label="Score">
+                                {% if attempt.is_submitted %}
+                                    {{ attempt.score }} / {{ attempt.exam.total_marks }}
+                                    {% if not attempt.is_graded %}<small>Auto-graded marks · review pending</small>{% endif %}
+                                {% else %}—{% endif %}
+                            </td>
+                            <td data-label="Status"><span class="status-badge">{{ attempt.result_status }}</span></td>
+                            <td data-label="Started / submitted">
+                                {{ attempt.started_at|date:"M j, Y H:i" }}
+                                <small>{% if attempt.submitted_at %}Submitted {{ attempt.submitted_at|date:"M j, Y H:i" }}{% else %}Not submitted{% endif %}</small>
+                            </td>
+                            <td data-label="Answers">
+                                <details class="attempt-answer-details">
+                                    <summary>View {{ attempt.question_details|length }} questions</summary>
+                                    <div class="attempt-question-list">
+                                        {% for item in attempt.question_details %}
+                                            <article class="attempt-question-detail">
+                                                <strong>Q{{ forloop.counter }}. {{ item.question.text }}</strong>
+                                                <span>Your answer: {{ item.student_answer }}</span>
+                                                {% if item.correct_answer %}<span>Correct answer: {{ item.correct_answer }}</span>{% endif %}
+                                                {% if attempt.is_submitted %}
+                                                    <span>
+                                                        {% if item.needs_review %}
+                                                            Marks: awaiting teacher review · {{ item.question.marks }} available
+                                                        {% else %}
+                                                            Marks: {{ item.awarded_marks|default:"0" }} / {{ item.question.marks }}
+                                                            {% if item.is_correct %}· Correct{% elif item.is_correct == False %}· Incorrect{% endif %}
+                                                        {% endif %}
+                                                    </span>
+                                                {% else %}
+                                                    <span>Marks: pending until submission</span>
+                                                {% endif %}
+                                            </article>
+                                        {% endfor %}
+                                    </div>
+                                    {% if attempt.is_submitted and not attempt.is_graded %}
+                                        <form method="post" class="attempt-grading-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="grade_attempt">
+                                            <input type="hidden" name="attempt_id" value="{{ attempt.pk }}">
+                                            <h4>Review descriptive answers</h4>
+                                            {% for item in attempt.question_details %}
+                                                {% if item.needs_review %}
+                                                    <label class="attempt-grade-field">
+                                                        <span>Q{{ forloop.counter }} · {{ item.question.marks }} marks max</span>
+                                                        <input class="form-control" type="number"
+                                                                name="marks_{{ item.question.pk }}"
+                                                               min="0" max="{{ item.question.marks }}"
+                                                               step="1" inputmode="numeric"
+                                                               aria-label="Marks for question {{ forloop.counter }}">
+                                                    </label>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <button class="button button-primary" type="submit">
+                                                <i class="bi bi-check2-circle"></i> Save marks
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </details>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr class="empty-results-row">
+                            <td colspan="6">
+                                <div class="empty-state compact-empty">
+                                    <span class="empty-icon"><i class="bi bi-clipboard2-data"></i></span>
+                                    <h4>No submissions yet</h4>
+                                    <p>Student starts, submissions, time taken, and answer details for your exams will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if attempts %}<p class="empty-filter" id="resultsNoMatch" hidden>No attempts match these filters.</p>{% endif %}
+        </div>
+        <p class="data-note"><i class="bi bi-info-circle"></i> Student answer and result pages are private to the student; this teacher view is restricted to exams you created.</p>
+    </section>
+{% endblock %}

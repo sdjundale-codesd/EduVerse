@@ -1,0 +1,25 @@
+{% extends 'accounts/info_page_base.html' %}
+
+{% block title %}Privacy Policy | EduVerse{% endblock %}
+
+{% block content %}
+<section class="info-hero compact-info-hero">
+    <div class="container info-hero-content">
+        <span class="info-eyebrow"><i class="bi bi-shield-check"></i> YOUR PRIVACY MATTERS</span>
+        <h1>Privacy <span>Policy</span></h1>
+        <p>How EduVerse handles information when you use the examination platform.</p>
+        <span class="info-updated">Last updated: October 30, 2026</span>
+    </div>
+</section>
+<article class="container info-panel legal-content">
+    <p class="legal-intro">This Privacy Policy explains what information EduVerse may collect, how it is used, and the choices available to you. It is a general description of the current platform and should be updated if our practices change.</p>
+    <section class="legal-section"><h2>1. Information you provide</h2><p>When you create an account or contact us, we may process details such as your username, email address, role, and any message you submit. Do not include sensitive personal information in a contact request.</p></section>
+    <section class="legal-section"><h2>2. Examination and account activity</h2><p>To provide dashboard features, EduVerse may process information associated with exams, submitted attempts, and scores. Teachers may see information needed to manage their exams and review student submissions.</p></section>
+    <section class="legal-section"><h2>3. How information is used</h2><ul><li>To create and maintain accounts and provide examination features.</li><li>To display exam attempts and results.</li><li>To respond to support requests and improve reliability.</li><li>To protect the platform and help prevent misuse.</li></ul></section>
+    <section class="legal-section"><h2>4. Sharing and service providers</h2><p>We do not sell personal information. Information may be available to authorized users as required by platform features, and may be processed by service providers supporting hosting, email delivery, or platform operations. We may disclose information where required by applicable law.</p></section>
+    <section class="legal-section"><h2>5. Security and retention</h2><p>We use reasonable measures intended to protect account information. No online service can guarantee absolute security. Information is retained only as needed for platform operations, legitimate purposes, or applicable legal requirements.</p></section>
+    <section class="legal-section"><h2>6. Your choices</h2><p>You can keep your account details accurate and contact us with questions about your information. Depending on where you live, additional privacy rights may apply.</p></section>
+    <section class="legal-section"><h2>7. Children and educational use</h2><p>EduVerse is intended to be used in accordance with applicable age requirements and, where relevant, with appropriate parent, guardian, or school involvement.</p></section>
+    <section class="legal-section"><h2>8. Updates and contact</h2><p>We may update this policy as the platform evolves. Material changes should be reflected on this page. For privacy questions, contact <a href="{% url 'contact' %}">EduVerse support</a>.</p></section>
+</article>
+{% endblock %}
